@@ -2355,7 +2355,9 @@ function bindRemote(){
  const ac=$('#pw-all-close');if(ac)ac.onclick=()=>{const c={};for(let n=2;n<=NW;n++)c[n]=true;setWeeks(c)};
  const rf=$('#pr-refresh');if(rf)rf.onclick=()=>loadRemote('get');
  box.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const d=(remote.devices||{})[b.dataset.pdel];
-  if(confirm(`"${d&&d.ua||b.dataset.pdel}" kartı ve bu cihazın giriş kayıtları silinsin mi? Cihaz siteyi yeniden açarsa tekrar görünür.`))loadRemote('delDevice',{dev:b.dataset.pdel})});
+  if(!confirm(`"${d&&d.ua||b.dataset.pdel}" kartı ve bu cihazın giriş kayıtları silinsin mi? Cihaz siteyi yeniden açarsa tekrar görünür.`))return;
+  const id=b.dataset.pdel;
+  loadRemote('delDevice',{dev:id}).then(()=>{if(remote&&remote.devices&&remote.devices[id])alert('Silinemedi: Cloudflare\'deki sunucu kodu eski. Cloudflare → Workers & Pages → uras-api → Edit code bölümüne yeni kodu yapıştırıp Deploy deyin.')})});
  const ds=$('#p-devsave');if(ds)ds.onclick=()=>{S.devLabel=$('#p-devname').value.trim().slice(0,20)||null;save();sendVisit('name');later(()=>loadRemote('get'),900);renderRemote()};
  const cl=$('#pr-clear');if(cl)cl.onclick=()=>{if(confirm('Tüm giriş kayıtları silinsin mi?'))loadRemote('clearLog')};
 }

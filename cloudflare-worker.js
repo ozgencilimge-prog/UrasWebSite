@@ -99,6 +99,6 @@ export default {
       return json({ ok: true, closed: s.closed || {}, log: s.log, devices: s.devices });
     }
 
-    return json({ ok: true, name: 'uras-api' });
+    return json({ ok: true, name: 'uras-api', v: 2 });
   },
 };
