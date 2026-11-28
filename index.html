@@ -785,6 +785,8 @@ tr.cur td{background:#fff6d6}
 .ws-chip:disabled{opacity:.5;cursor:not-allowed}
 .p-remote{display:grid;gap:12px}
 .p-remote h3{margin:8px 0 0}
+.pd-name{font:inherit;font-size:18px;padding:8px 12px;border:2px solid #9aa0a6;border-radius:12px;min-width:0;flex:1 1 200px;max-width:320px}
+.pd-me{display:inline-block;background:#22d3ee;color:#0d0420;font-weight:900;font-size:12px;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .pw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .pw-chip{display:grid;gap:2px;justify-items:center;padding:10px 6px;border-radius:14px;border:3px solid #9aa0a6;background:#eceff1;color:#455a64;cursor:pointer;font:inherit}
 .pw-chip b{font-size:18px}.pw-chip small{font-size:14px}.pw-chip span{font-weight:900;font-size:15px}
@@ -1055,7 +1057,12 @@ if(!S.dev){S.dev=Math.random().toString(36).slice(2,8);save()}
 function devName(){const u=navigator.userAgent;
  const os=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android telefon':'Android tablet'):/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Cihaz';
  const br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'';
- return br?os+' · '+br:os}
+ /* Browsers never tell a site the device's own name, so the parent can give each device a name (S.devLabel);
+    Android Chrome can also tell the phone model (S.devModel) */
+ const base=(S.devModel?S.devModel+' · ':'')+(br?os+' · '+br:os);
+ /* the server keeps 40 characters */
+ return (S.devLabel?S.devLabel+' · '+(S.devModel||os):base).slice(0,40)}
+try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(['model']).then(v=>{const m=(v.model||'').trim();if(m&&m!==S.devModel){S.devModel=m;save()}}).catch(()=>{})}catch(e){}
 function visitData(ev){
  const days={};const d=new Date();for(let k=0;k<14;k++){const f=fmt(d),s=S.secs[f]||0;if(s)days[f]=Math.round(s/60);d.setDate(d.getDate()-1)}
  return {dev:S.dev,ua:devName(),ev,week:view,td:tasksDone(),total:TOTAL,pts:S.points||0,stars:S.stars||0,streak:streak(),cars:completedDays(),
@@ -2297,11 +2304,14 @@ async function loadRemote(action,extra){
 }
 const trTime=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const trAgo=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?'şimdi':m<60?m+' dk önce':m<1440?Math.round(m/60)+' saat önce':Math.round(m/1440)+' gün önce'};
-const EV_TR={open:'🟢 Siteye girdi',play:'🎮 Oynuyor',close:'⚪ Çıktı'};
+const EV_TR={open:'🟢 Siteye girdi',play:'🎮 Oynuyor',close:'⚪ Çıktı',name:'✏️ Cihaza ad verildi'};
 function renderRemote(){
  const box=$('#p-remote');if(!box)return;
  const closed=(remote&&remote.closed)||S.wkClosed||{};
- const weeksHTML=`<h3>📅 Haftaları aç / kapat</h3>
+ const nameHTML=`<h3>📱 Bu cihazın adı</h3>
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><input id="p-devname" class="pd-name" maxlength="20" placeholder="örn. Uras'ın tableti" value="${esc(S.devLabel||'')}"><button class="btn small" id="p-devsave">Kaydet</button></div>
+  <p class="note">Tarayıcılar cihazın kendi adını sitelere vermez. Bu yüzden her cihazda Parents'a bir kez girip ona bir ad verin (örneğin "Uras'ın tableti", "Annemin telefonu", "Evdeki bilgisayar"). Kayıtlarda bu ad görünür. Şu an: <b>${esc(devName())}</b></p>`;
+ const weeksHTML=nameHTML+`<h3>📅 Haftaları aç / kapat</h3>
   <p class="note">Yeşil = açık, gri = kapalı. Bir haftaya dokunun, Uras'ın tüm cihazlarında hemen değişir (sayfa açıkken birkaç dakika içinde).</p>
   <div class="pw-grid">${WEEKS.map(x=>{const op=!closed[x.n];return `<button class="pw-chip${op?' on':''}" data-pwk="${x.n}" aria-pressed="${op}"><b>Week ${x.n}</b><small>${esc(x.tr)}</small><span>${op?'✅ Açık':'🔒 Kapalı'}</span></button>`}).join('')}</div>
   <div class="row" style="justify-content:flex-start"><button class="btn small" id="pw-all-open">Hepsini aç</button><button class="btn small ghost" id="pw-all-close">1. hafta hariç hepsini kapat</button></div>`;
@@ -2318,7 +2328,7 @@ function renderRemote(){
  box.innerHTML=weeksHTML+`
   <h3>📊 İlerleme (cihaz bazında)</h3>
   ${devs.length?`<div class="pdev">${devs.map(([id,d])=>`<div class="pdev-c">
-    <b>${esc(d.ua||'Cihaz')}</b> <small>· son görülme ${trAgo(d.last)} (${trTime(d.last)})</small>
+    <b>${esc(d.ua||'Cihaz')}</b>${id===S.dev?' <span class="pd-me">bu cihaz</span>':''} <small>· son görülme ${trAgo(d.last)} (${trTime(d.last)})</small>
     <div class="pdev-s"><span>Hafta <b>${d.week}</b></span><span>Görev <b>${d.td} / ${d.total}</b></span><span>Puan <b>${d.pts}</b></span><span>⭐ <b>${d.stars}</b></span><span>Seri <b>${d.streak} gün</b></span><span>Bugün <b>${d.day===today()?d.min:0} dk</b></span></div>
     <div class="pbar"><i style="width:${d.total?Math.round(d.td/d.total*100):0}%"></i></div>
     ${d.weeks&&d.weeks.length?`<div class="pdev-w">${d.weeks.map((v,i)=>`<span class="${v>=5?'full':v?'part':''}" title="Week ${i+1}: ${v}/5">${i+1}<small>${v}/5</small></span>`).join('')}</div>`:''}
@@ -2344,6 +2354,7 @@ function bindRemote(){
  const ao=$('#pw-all-open');if(ao)ao.onclick=()=>setWeeks({});
  const ac=$('#pw-all-close');if(ac)ac.onclick=()=>{const c={};for(let n=2;n<=NW;n++)c[n]=true;setWeeks(c)};
  const rf=$('#pr-refresh');if(rf)rf.onclick=()=>loadRemote('get');
+ const ds=$('#p-devsave');if(ds)ds.onclick=()=>{S.devLabel=$('#p-devname').value.trim().slice(0,20)||null;save();sendVisit('name');later(()=>loadRemote('get'),900);renderRemote()};
  const cl=$('#pr-clear');if(cl)cl.onclick=()=>{if(confirm('Tüm giriş kayıtları silinsin mi?'))loadRemote('clearLog')};
 }
 async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
