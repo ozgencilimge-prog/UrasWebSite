@@ -794,6 +794,7 @@ tr.cur td{background:#fff6d6}
 .pday b{font-size:12px}.pday small{font-size:10px;color:#64748b}
 .plog td,.plog th{white-space:nowrap;font-size:14px}
 @media (max-width:640px){.pdev-w{grid-template-columns:repeat(6,1fr)}}
+.gapbox.auto{color:#2563eb!important;border-color:#2563eb!important}
 .wk-num.cur{border-color:#ffc93c}
 .wk-num.on{background:var(--sun);color:var(--ink);border-color:#fff;box-shadow:0 4px 0 #0d0420,0 0 18px rgba(255,201,60,.8)}
 .wk-num.on small{color:#4a3500}
@@ -1457,6 +1458,9 @@ $('#open-badges').onclick=openBadges;
 const stage=$('#stage');
 let timers=[],clock=null,session=null;
 function later(fn,ms){const id=setTimeout(fn,ms);timers.push(id);return id}
+/* Writing games: if a word is not finished in 45 s, the game types the rest itself (letter by letter) and moves on */
+const AUTO_MS=45000;
+function autoHelp(alive,step){later(()=>{if(!alive())return;const go=()=>{if(alive()&&step()!==false)later(go,220)};go()},AUTO_MS)}
 function setProg(i,n){$('#prog').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<i?'f':''}"></i>`).join('')}
 function showFb(w,lv){const f=$('#fb');if(!f)return;f.innerHTML=`<span><b>${esc(w.en)}</b> = ${esc(w.tr)}</span>${lv&&lv.n>=2?`<small>${esc(w.ex)}</small>`:''}`;f.classList.add('show')}
 function miss(w){S.mistakes[w.en]=(S.mistakes[w.en]||0)+1}
@@ -1615,6 +1619,8 @@ const GAMES={
      if(p===L.length){good();say(t.en);showFb(t,ctx.lv);later(()=>{i++;i<4?round():done()},1600)}
     }else{b.classList.add('no');bad();miss(t);later(()=>b.classList.remove('no'),450)}
    });
+   const myI=i;
+   autoHelp(()=>i===myI&&p<L.length&&stage.contains(stage.querySelector('.tile')),()=>{const b=[...stage.querySelectorAll('.tile')].find(x=>!x.disabled&&tiles[+x.dataset.k]===L[p]);if(!b)return false;b.classList.add('auto');b.click()});
   }
   round();
  },
@@ -1677,6 +1683,8 @@ GAMES.write=function(ctx,done){
     else{finished=true;inp.blur();good();say(gi?t.ex:t.en);showFb(t,ctx.lv);later(()=>{i++;i<R?round():done()},1800)}
    }else{inp.value='';inp.classList.remove('no');void inp.offsetWidth;inp.classList.add('no');bad();miss(t)}
   }));
+  const myI=i;
+  autoHelp(()=>i===myI&&!finished,()=>{const inp=inputs.find(x=>!x.readOnly);if(!inp)return false;inp.classList.add('auto');inp.value=L[+inp.dataset.k];inp.dispatchEvent(new Event('input'))});
  }
  round();
 };
@@ -1866,7 +1874,8 @@ function startTyping(){
  const carPos=()=>{const p=totalL?doneL/totalL:0;return `calc(${p*100}% - ${p*96}px)`};
  const pool=()=>TYPE_POOLS[Math.min(level,TYPE_POOLS.length)-1];
  function startLevel(){list=sample(pool(),WPL);wi=0;doneL=0;totalL=list.reduce((s,w)=>s+w.split('').filter(typable).length,0);nextWord()}
- function nextWord(){setProg(wi,WPL);const w=list[wi];pos=0;letters=w.split('');skip();render();later(()=>say(w),300)}
+ function nextWord(){setProg(wi,WPL);const w=list[wi];pos=0;letters=w.split('');skip();render();later(()=>say(w),300);
+  const myW=wi,myL=letters;autoHelp(()=>wi===myW&&letters===myL&&pos<letters.length&&!!$('#tt-word'),()=>{press(letters[pos])})}
  function render(){
   const w=list[wi];const fw=findWord(w.toLowerCase());
   stage.innerHTML=`<div class="tt-top"><span class="lvl-badge">Level ${level}</span><span class="tt-count">Word ${wi+1} / ${WPL}</span><button class="speak" id="tt-say" aria-label="Dinle">🔊 Listen</button></div>
@@ -2039,7 +2048,8 @@ function startTower(){
   $('#tw-pic').innerHTML=w.p?pic(w.p):'';$('#tw-tr').textContent=w.tr||'';
   $('#tw-space').hidden=!/ /.test(w.en);
   $('#tw-stage').textContent=floor+1>TOWER_TOP?`Bonus · Floor ${floor+1}`:`Level ${s+1}/6 · ${TOWER_STAGES[s][0]} · Word ${(floor%TOWER_PER)+1}/${TOWER_PER} · Floor ${floor+1}/${TOWER_TOP}`;
-  paint();later(()=>say(w.en),300)}
+  paint();later(()=>say(w.en),300);
+  const myF=floor,myL=letters;autoHelp(()=>floor===myF&&letters===myL&&pos<letters.length&&!!$('#tw-word'),()=>{press(letters[pos])})}
  function press(ch){
   if(!$('#tw-word')||!letters||pos>=letters.length)return;
   if(normKey(ch)===normKey(letters[pos])){pos++;skip();tick();paint();if(pos>=letters.length)jump()}
