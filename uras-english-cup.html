@@ -2324,7 +2324,7 @@ function renderRemote(){
     <div class="pdev-s"><span>Hafta <b>${d.week}</b></span><span>Görev <b>${d.td} / ${d.total}</b></span><span>Puan <b>${d.pts}</b></span><span>⭐ <b>${d.stars}</b></span><span>Seri <b>${d.streak} gün</b></span><span>Bugün <b>${d.day===today()?d.min:0} dk</b></span></div>
     <div class="pbar"><i style="width:${d.total?Math.round(d.td/d.total*100):0}%"></i></div>
     ${d.weeks&&d.weeks.length?`<div class="pdev-w">${d.weeks.map((v,i)=>`<span class="${v>=5?'full':v?'part':''}" title="Week ${i+1}: ${v}/5">${i+1}<small>${v}/5</small></span>`).join('')}</div>`:''}
-    <small class="note">IP: ${esc(d.ip||'-')} ${d.city?'· '+esc(d.city):''} · cihaz no: ${esc(id)}</small></div>`).join('')}</div>`:'<p class="note">Henüz kayıt yok. Uras siteyi açınca burada görünecek.</p>'}
+    <div class="row" style="justify-content:space-between;align-items:center"><small class="note">IP: ${esc(d.ip||'-')} ${d.city?'· '+esc(d.city):''} · cihaz no: ${esc(id)}</small><button class="link danger" data-pdel="${esc(id)}">🗑 Bu cihazı sil</button></div></div>`).join('')}</div>`:'<p class="note">Henüz kayıt yok. Uras siteyi açınca burada görünecek.</p>'}
   <h3>⏱️ Son 14 gün · günlük süre</h3>
   <div class="pday">${dlist.slice().reverse().map(k=>{const v=per[k]||0;return `<div title="${k}: ${v} dk"><i style="height:${Math.round(v/maxm*100)}%"></i><b>${v}</b><small>${k.slice(8)}.${k.slice(5,7)}</small></div>`}).join('')}</div>
   <h3>🌐 Giriş kayıtları (IP · saat)</h3>
@@ -2346,6 +2346,8 @@ function bindRemote(){
  const ao=$('#pw-all-open');if(ao)ao.onclick=()=>setWeeks({});
  const ac=$('#pw-all-close');if(ac)ac.onclick=()=>{const c={};for(let n=2;n<=NW;n++)c[n]=true;setWeeks(c)};
  const rf=$('#pr-refresh');if(rf)rf.onclick=()=>loadRemote('get');
+ box.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const d=(remote.devices||{})[b.dataset.pdel];
+  if(confirm(`"${d&&d.ua||b.dataset.pdel}" kartı ve bu cihazın giriş kayıtları silinsin mi? Cihaz siteyi yeniden açarsa tekrar görünür.`))loadRemote('delDevice',{dev:b.dataset.pdel})});
  const ds=$('#p-devsave');if(ds)ds.onclick=()=>{S.devLabel=$('#p-devname').value.trim().slice(0,20)||null;save();sendVisit('name');later(()=>loadRemote('get'),900);renderRemote()};
  const cl=$('#pr-clear');if(cl)cl.onclick=()=>{if(confirm('Tüm giriş kayıtları silinsin mi?'))loadRemote('clearLog')};
 }

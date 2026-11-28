@@ -86,6 +86,12 @@ export default {
         s.closed = closed;
         await env.DB.put('state', JSON.stringify(s));
       }
+      if (b.action === 'delDevice' && b.dev) {
+        const dev = String(b.dev);
+        delete s.devices[dev];
+        s.log = s.log.filter(e => e.dev !== dev);
+        await env.DB.put('state', JSON.stringify(s));
+      }
       if (b.action === 'clearLog') {
         s.log = [];
         await env.DB.put('state', JSON.stringify(s));
