@@ -2353,11 +2353,11 @@ async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new Tex
 function openGate(){
  if(parentOk){openSheet('');renderParent();loadRemote('get');return}
  openSheet(`<div class="sheet-h"><h2>Parent Login</h2><button class="xbtn" data-close>✕ Close</button></div>
-  <form id="gate" class="field" style="max-width:320px"><label for="gate-in">Veli şifresi</label><input id="gate-in" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button class="btn small" type="submit">Aç</button><p class="note" id="gate-msg"></p></form>`);
+  <form id="gate" class="field" style="max-width:320px"><label for="gate-in">Parent password</label><input id="gate-in" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button class="btn small" type="submit">Log in</button><p class="note" id="gate-msg"></p></form>`);
  $('#gate').addEventListener('submit',async e=>{
   e.preventDefault();let ok=false;
   try{ok=(await sha256hex(PARENT_SALT+$('#gate-in').value.trim()))===PARENT_HASH}catch(err){}
-  if(ok){parentOk=true;parentPw=$('#gate-in').value.trim();renderParent();loadRemote('get')}else{$('#gate-msg').textContent='Şifre yanlış.';$('#gate-in').value='';$('#gate-in').focus()}
+  if(ok){parentOk=true;parentPw=$('#gate-in').value.trim();renderParent();loadRemote('get')}else{$('#gate-msg').textContent='Wrong password. Try again.';$('#gate-in').value='';$('#gate-in').focus()}
  });
  setTimeout(()=>{const i=$('#gate-in');if(i)i.focus()},50);
 }
