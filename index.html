@@ -783,6 +783,25 @@ tr.cur td{background:#fff6d6}
 .ws-chip.cur{background:var(--sun);color:var(--ink);border-color:#fff;box-shadow:0 3px 0 #000,0 0 14px rgba(255,201,60,.8)}
 .ws-chip.cur i,.ws-chip.cur small{color:#4a3500}
 .ws-chip:disabled{opacity:.5;cursor:not-allowed}
+.p-remote{display:grid;gap:12px}
+.p-remote h3{margin:8px 0 0}
+.pw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pw-chip{display:grid;gap:2px;justify-items:center;padding:10px 6px;border-radius:14px;border:3px solid #9aa0a6;background:#eceff1;color:#455a64;cursor:pointer;font:inherit}
+.pw-chip b{font-size:18px}.pw-chip small{font-size:14px}.pw-chip span{font-weight:900;font-size:15px}
+.pw-chip.on{border-color:#16a34a;background:#dcfce7;color:#14532d}
+.pdev{display:grid;gap:10px}
+.pdev-c{border:2px solid #d0d7de;border-radius:14px;padding:12px;display:grid;gap:8px;background:#fff}
+.pdev-s{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:16px}
+.pdev-w{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.pdev-w span{display:grid;place-items:center;border-radius:8px;background:#eceff1;font-weight:900;font-size:14px;padding:3px 0;color:#455a64}
+.pdev-w span small{font-size:11px;font-weight:700}
+.pdev-w span.part{background:#fef3c7;color:#92400e}.pdev-w span.full{background:#16a34a;color:#fff}
+.pday{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:130px;padding-top:6px}
+.pday div{display:grid;grid-template-rows:1fr auto auto;height:100%;text-align:center;font-size:12px}
+.pday i{align-self:end;display:block;background:#22d3ee;border-radius:6px 6px 0 0;min-height:2px}
+.pday b{font-size:12px}.pday small{font-size:10px;color:#64748b}
+.plog td,.plog th{white-space:nowrap;font-size:14px}
+@media (max-width:640px){.pdev-w{grid-template-columns:repeat(6,1fr)}}
 .wk-num.cur{border-color:#ffc93c}
 .wk-num.on{background:var(--sun);color:var(--ink);border-color:#fff;box-shadow:0 4px 0 #0d0420,0 0 18px rgba(255,201,60,.8)}
 .wk-num.on small{color:#4a3500}
@@ -1011,7 +1030,8 @@ const lvOf=w=>LEVELS[WEEKS[w-1].lv-1];
 const dayComplete=(w,d)=>!!S.dayDone[dk(w,d)]||PLAN[d].every((_,t)=>S.done[tk(w,d,t)]);
 const dayStarted=(w,d)=>PLAN[d].some((_,t)=>S.done[tk(w,d,t)]);
 const weekComplete=w=>PLAN.every((_,d)=>dayComplete(w,d));
-const weekOpen=()=>true; /* all 12 weeks are open */
+/* Weeks are open unless the parent closed them in the Parent Dashboard (S.wkClosed comes from the server, cached here) */
+const weekOpen=n=>!(S.wkClosed&&S.wkClosed[n]);
 function completedDays(){let n=0;WEEKS.forEach(x=>PLAN.forEach((_,d)=>{if(dayComplete(x.n,d))n++}));return n}
 function tasksDone(){return Object.keys(S.done).length}
 function nextDay(w){for(let d=0;d<ND;d++)if(!dayComplete(w,d))return d;return -1}
@@ -1023,8 +1043,39 @@ function streak(){
  for(let g=0;g<400;g++){const wd=d.getDay();if(set.has(fmt(d)))c++;else if(wd!==0&&wd!==6)break;d.setDate(d.getDate()-1)}
  return c;
 }
-function defaultView(){for(const x of WEEKS)if(weekOpen(x.n)&&!weekComplete(x.n))return x.n;return Math.min(S.assigned,NW)}
+function defaultView(){for(const x of WEEKS)if(weekOpen(x.n)&&!weekComplete(x.n))return x.n;const o=WEEKS.find(x=>weekOpen(x.n));return o?o.n:1}
 let view=defaultView();
+
+/* ---------- Online tracking (Cloudflare Worker, see cloudflare-worker.js) ----------
+   The game sends: a device id, time, current week and progress. The server adds the IP and city.
+   The parent sees it in the Parent Dashboard from any device, and can open/close weeks there. */
+const API=location.hostname==='127.0.0.1'?'http://127.0.0.1:8788':'https://api.uraslesson.com.tr'; /* 127.0.0.1 = local test with a stand-in server */
+if(!S.dev){S.dev=Math.random().toString(36).slice(2,8);save()}
+function devName(){const u=navigator.userAgent;
+ const os=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android telefon':'Android tablet'):/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Cihaz';
+ const br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'';
+ return br?os+' · '+br:os}
+function visitData(ev){
+ const days={};const d=new Date();for(let k=0;k<14;k++){const f=fmt(d),s=S.secs[f]||0;if(s)days[f]=Math.round(s/60);d.setDate(d.getDate()-1)}
+ return {dev:S.dev,ua:devName(),ev,week:view,td:tasksDone(),total:TOTAL,pts:S.points||0,stars:S.stars||0,streak:streak(),cars:completedDays(),
+  min:Math.round((S.secs[today()]||0)/60),day:today(),days,weeks:WEEKS.map(x=>PLAN.filter((_,dd)=>dayComplete(x.n,dd)).length)};
+}
+let lastSent=0;
+function sendVisit(ev){
+ lastSent=Date.now();
+ const body=JSON.stringify(visitData(ev));
+ /* text/plain keeps it a "simple" request (no CORS preflight), so it also works with sendBeacon */
+ if(ev==='close'&&navigator.sendBeacon){try{navigator.sendBeacon(API+'/visit',new Blob([body],{type:'text/plain'}));return}catch(e){}}
+ fetch(API+'/visit',{method:'POST',body,headers:{'Content-Type':'text/plain'},keepalive:true}).then(r=>r.json()).then(j=>applyClosed(j.closed)).catch(()=>{});
+}
+function applyClosed(c){
+ if(!c||typeof c!=='object')return;
+ const n={};Object.keys(c).forEach(k=>{if(c[k])n[k]=true});
+ if(JSON.stringify(n)===JSON.stringify(S.wkClosed||{}))return;
+ S.wkClosed=n;save();
+ if(!weekOpen(view)){view=defaultView();weekDetail=false}
+ if(typeof renderHome==='function')try{renderHome()}catch(e){}
+}
 
 /* ---------- Helpers ---------- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1649,7 +1700,7 @@ function renderCupCard(){
   <div class="tt-levels cup-weeks" role="group" aria-label="Choose a week">${WEEKS.map(x=>{const op=cupOpen(x.n),r=S.pcup[x.n];
    return `<button class="tt-lv${x.n===cupWeek?' on':''}" data-cupw="${x.n}" ${op?'':'disabled'}><b>${op?'':'🔒 '}Week ${x.n}</b><small>${r&&r.won?'🏆 '+esc(r.best):esc(x.en)}</small></button>`}).join('')}</div>`;
 }
-const cupOpen=w=>S.openAll||weekComplete(w);
+const cupOpen=w=>weekOpen(w)&&(S.openAll||weekComplete(w));
 function cupCard(){
  const w=view,r=S.pcup[w],op=cupOpen(w),won=!!(r&&r.won);
  const st=won?`Won 🏆 ${r.best}`:op?'Bonus':`After ${ND} missions`;
@@ -2218,16 +2269,76 @@ function openGarage(){
 }
 
 /* ---------- Parent ---------- */
-let parentOk=false;
+let parentOk=false,parentPw='',remote=null,remoteErr='';
+/* Parent: talk to the Worker with the parent password (checked on the server) */
+async function adminCall(action,extra){
+ const r=await fetch(API+'/admin',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({pw:parentPw,action},extra||{}))});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j;
+}
+async function loadRemote(action,extra){
+ try{remote=await adminCall(action||'get',extra);remoteErr='';applyClosed(remote.closed)}catch(e){remoteErr=String(e&&e.message||e)}
+ renderRemote();
+}
+const trTime=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const trAgo=t=>{const m=Math.round((Date.now()-t)/60e3);return m<1?'şimdi':m<60?m+' dk önce':m<1440?Math.round(m/60)+' saat önce':Math.round(m/1440)+' gün önce'};
+const EV_TR={open:'🟢 Siteye girdi',play:'🎮 Oynuyor',close:'⚪ Çıktı'};
+function renderRemote(){
+ const box=$('#p-remote');if(!box)return;
+ const closed=(remote&&remote.closed)||S.wkClosed||{};
+ const weeksHTML=`<h3>📅 Haftaları aç / kapat</h3>
+  <p class="note">Yeşil = açık, gri = kapalı. Bir haftaya dokunun, Uras'ın tüm cihazlarında hemen değişir (sayfa açıkken birkaç dakika içinde).</p>
+  <div class="pw-grid">${WEEKS.map(x=>{const op=!closed[x.n];return `<button class="pw-chip${op?' on':''}" data-pwk="${x.n}" aria-pressed="${op}"><b>Week ${x.n}</b><small>${esc(x.tr)}</small><span>${op?'✅ Açık':'🔒 Kapalı'}</span></button>`}).join('')}</div>
+  <div class="row" style="justify-content:flex-start"><button class="btn small" id="pw-all-open">Hepsini aç</button><button class="btn small ghost" id="pw-all-close">1. hafta hariç hepsini kapat</button></div>`;
+ if(!remote){
+  box.innerHTML=weeksHTML+`<p class="note ${remoteErr?'danger':''}" style="padding:10px;border-radius:12px">${remoteErr?(remoteErr==='password'?'Sunucu şifreyi kabul etmedi. Çıkıp tekrar giriş yapın.':'Sunucuya ulaşılamadı. Cloudflare kurulumu bitince giriş kayıtları burada görünecek. Hafta ayarları şimdilik sadece bu cihazda geçerli.'):'Sunucudan bilgiler yükleniyor…'}</p>`;
+  bindRemote();return;
+ }
+ const devs=Object.entries(remote.devices||{}).sort((a,b)=>b[1].last-a[1].last);
+ /* minutes per day: add up all devices */
+ const per={};devs.forEach(([,d])=>Object.entries(d.days||{}).forEach(([k,v])=>{per[k]=(per[k]||0)+(+v||0)}));
+ const dlist=[];const dd=new Date();for(let k=0;k<14;k++){dlist.push(fmt(dd));dd.setDate(dd.getDate()-1)}
+ const maxm=Math.max(10,...dlist.map(k=>per[k]||0));
+ const log=(remote.log||[]).slice(0,150);
+ box.innerHTML=weeksHTML+`
+  <h3>📊 İlerleme (cihaz bazında)</h3>
+  ${devs.length?`<div class="pdev">${devs.map(([id,d])=>`<div class="pdev-c">
+    <b>${esc(d.ua||'Cihaz')}</b> <small>· son görülme ${trAgo(d.last)} (${trTime(d.last)})</small>
+    <div class="pdev-s"><span>Hafta <b>${d.week}</b></span><span>Görev <b>${d.td} / ${d.total}</b></span><span>Puan <b>${d.pts}</b></span><span>⭐ <b>${d.stars}</b></span><span>Seri <b>${d.streak} gün</b></span><span>Bugün <b>${d.day===today()?d.min:0} dk</b></span></div>
+    <div class="pbar"><i style="width:${d.total?Math.round(d.td/d.total*100):0}%"></i></div>
+    ${d.weeks&&d.weeks.length?`<div class="pdev-w">${d.weeks.map((v,i)=>`<span class="${v>=5?'full':v?'part':''}" title="Week ${i+1}: ${v}/5">${i+1}<small>${v}/5</small></span>`).join('')}</div>`:''}
+    <small class="note">IP: ${esc(d.ip||'-')} ${d.city?'· '+esc(d.city):''} · cihaz no: ${esc(id)}</small></div>`).join('')}</div>`:'<p class="note">Henüz kayıt yok. Uras siteyi açınca burada görünecek.</p>'}
+  <h3>⏱️ Son 14 gün · günlük süre</h3>
+  <div class="pday">${dlist.slice().reverse().map(k=>{const v=per[k]||0;return `<div title="${k}: ${v} dk"><i style="height:${Math.round(v/maxm*100)}%"></i><b>${v}</b><small>${k.slice(8)}.${k.slice(5,7)}</small></div>`}).join('')}</div>
+  <h3>🌐 Giriş kayıtları (IP · saat)</h3>
+  ${log.length?`<div class="tablewrap"><table class="plog"><thead><tr><th>Tarih · saat</th><th>Olay</th><th>IP</th><th>Konum</th><th>Cihaz</th><th>Hafta</th><th>Görev</th><th>Bugün</th></tr></thead><tbody>
+   ${log.map(e=>`<tr><td>${trTime(e.t)}</td><td>${EV_TR[e.ev]||esc(e.ev)}</td><td>${esc(e.ip)}</td><td>${esc([e.city,e.country].filter(Boolean).join(', '))}</td><td>${esc(e.ua)}</td><td>${e.week}</td><td>${e.td}/${e.total}</td><td>${e.min} dk</td></tr>`).join('')}
+  </tbody></table></div>`:'<p class="note">Henüz giriş kaydı yok.</p>'}
+  <div class="row" style="justify-content:flex-start"><button class="btn small" id="pr-refresh">🔄 Yenile</button><button class="link" id="pr-clear">Giriş kayıtlarını temizle</button></div>
+  <p class="note">Kayıt: site her açıldığında, oynarken birkaç dakikada bir ve kapanınca. Son 500 kayıt saklanır. Site herkese açık olduğu için başka biri siteyi açarsa o da burada ayrı bir cihaz olarak görünür.</p>`;
+ bindRemote();
+}
+function setWeeks(closed){
+ S.wkClosed=closed;save();if(!weekOpen(view)){view=defaultView();weekDetail=false}renderHome();
+ if(remote)remote.closed=closed;renderRemote();
+ if(parentPw)loadRemote('setWeeks',{closed});
+}
+function bindRemote(){
+ const box=$('#p-remote');if(!box)return;
+ box.querySelectorAll('[data-pwk]').forEach(b=>b.onclick=()=>{const c=Object.assign({},(remote&&remote.closed)||S.wkClosed||{}),n=+b.dataset.pwk;if(c[n])delete c[n];else c[n]=true;setWeeks(c)});
+ const ao=$('#pw-all-open');if(ao)ao.onclick=()=>setWeeks({});
+ const ac=$('#pw-all-close');if(ac)ac.onclick=()=>{const c={};for(let n=2;n<=NW;n++)c[n]=true;setWeeks(c)};
+ const rf=$('#pr-refresh');if(rf)rf.onclick=()=>loadRemote('get');
+ const cl=$('#pr-clear');if(cl)cl.onclick=()=>{if(confirm('Tüm giriş kayıtları silinsin mi?'))loadRemote('clearLog')};
+}
 async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function openGate(){
- if(parentOk){openSheet('');renderParent();return}
+ if(parentOk){openSheet('');renderParent();loadRemote('get');return}
  openSheet(`<div class="sheet-h"><h2>Parent Login</h2><button class="xbtn" data-close>✕ Close</button></div>
   <form id="gate" class="field" style="max-width:320px"><label for="gate-in">Veli şifresi</label><input id="gate-in" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button class="btn small" type="submit">Aç</button><p class="note" id="gate-msg"></p></form>`);
  $('#gate').addEventListener('submit',async e=>{
   e.preventDefault();let ok=false;
   try{ok=(await sha256hex(PARENT_SALT+$('#gate-in').value.trim()))===PARENT_HASH}catch(err){}
-  if(ok){parentOk=true;renderParent()}else{$('#gate-msg').textContent='Şifre yanlış.';$('#gate-in').value='';$('#gate-in').focus()}
+  if(ok){parentOk=true;parentPw=$('#gate-in').value.trim();renderParent();loadRemote('get')}else{$('#gate-msg').textContent='Şifre yanlış.';$('#gate-in').value='';$('#gate-in').focus()}
  });
  setTimeout(()=>{const i=$('#gate-in');if(i)i.focus()},50);
 }
@@ -2243,6 +2354,8 @@ function renderParent(){
    <div class="stat"><small>Tasks done · biten görev</small><b>${tasksDone()} / ${TOTAL}</b></div>
    <div class="stat"><small>Streak · seri</small><b>${streak()} days</b></div>
   </div>
+  <p class="note" style="margin-top:-6px">Yukarıdaki sayılar bu cihazınkiler. Tüm cihazların kayıtları aşağıda.</p>
+  <div id="p-remote" class="p-remote"></div>
 
   <div id="photo-edit"><h3>Player Card Photo</h3>
    <div class="photo-edit">${stickerHTML()}
@@ -2264,7 +2377,6 @@ function renderParent(){
   </div>
   <div class="row" style="justify-content:flex-start"><button class="btn small" id="p-test">🔊 Sesi test et: "Run, run, run! This is my teacher."</button></div>
   ${enVoices().length?'<p class="note">En doğal sesler genelde adında "Natural", "Online" ya da "Google US English" geçenlerdir. Kelimeler Türkçe gibi okunuyorsa listeden başka bir ses seçin.</p>':'<p class="note danger" style="padding:10px;border-radius:12px"><b>Bu cihazda İngilizce ses yok.</b> Bu yüzden kelimeler Türkçe okunuyor (örneğin "teacher" → "cafer"). Çözüm: <b>Windows:</b> Ayarlar → Saat ve dil → Konuşma → Ses ekle → English (United States). <b>Android:</b> Ayarlar → Erişilebilirlik → Metin okuma → Google motoru → English (US) ses verilerini yükleyin. <b>iPad/iPhone:</b> Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → English. Ya da Chrome veya Edge tarayıcısını kullanın. Sonra sayfayı yenileyin.</p>'}
-  <p class="note">12 haftanın hepsi açık. Uras yol haritasından istediği haftayı seçebilir.</p>
   <label class="check" for="p-open"><input type="checkbox" id="p-open" ${S.openAll?'checked':''}> Tüm maçlar açık (kapatırsanız maçlar sırayla açılır)</label>
   <label class="check" for="p-lock"><input type="checkbox" id="p-lock" ${S.lock?'checked':''}> Günde tek maç (bir sonraki maç ertesi gün açılır)</label>
   <label class="check" for="p-sfx"><input type="checkbox" id="p-sfx" ${S.sfx?'checked':''}> Ses efektleri</label>
@@ -2283,6 +2395,7 @@ function renderParent(){
 
   <div class="row" style="justify-content:flex-start"><button class="btn small ghost" id="p-reset">İlerlemeyi sıfırla</button><span id="p-confirm" hidden><button class="btn small danger" id="p-reset-yes">Evet, ilerlemeyi sil</button> <button class="link" id="p-reset-no">Vazgeç</button></span></div>
   <p class="note">İlerleme bu cihazdaki tarayıcıda saklanır. Başka cihazdan açılırsa sıfırdan başlar. Sıfırlama fotoğrafı silmez.</p>`;
+ renderRemote();
  $('#p-rate').onchange=e=>{S.rate=+e.target.value;save();say('Hello Uras!')};
  $('#p-voice').onchange=e=>{S.voiceName=e.target.value||null;save();voice=null;pickVoice();say('Run, run, run! This is my teacher.')};
  $('#p-test').onclick=()=>say('Run, run, run! This is my teacher.');
@@ -2301,6 +2414,10 @@ function renderParent(){
 
 checkBadges(true); /* badges already earned before this feature existed, without pop-ups */
 renderHome();
+/* Online tracking: say hello, send progress every few minutes while playing, and say goodbye */
+sendVisit('open');
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastSent>4*60e3)sendVisit('play')},60e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sendVisit('close');else if(Date.now()-lastSent>60e3)sendVisit('open')});
 })();
 </script>
 
