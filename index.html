@@ -1050,7 +1050,7 @@ let view=defaultView();
 /* ---------- Online tracking (Cloudflare Worker, see cloudflare-worker.js) ----------
    The game sends: a device id, time, current week and progress. The server adds the IP and city.
    The parent sees it in the Parent Dashboard from any device, and can open/close weeks there. */
-const API=location.hostname==='127.0.0.1'?'http://127.0.0.1:8788':'https://api.uraslesson.com.tr'; /* 127.0.0.1 = local test with a stand-in server */
+const API=location.hostname==='127.0.0.1'?'http://127.0.0.1:8788':'https://uras-api.ozgencilimge.workers.dev'; /* 127.0.0.1 = local test with a stand-in server */
 if(!S.dev){S.dev=Math.random().toString(36).slice(2,8);save()}
 function devName(){const u=navigator.userAgent;
  const os=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android telefon':'Android tablet'):/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Cihaz';
