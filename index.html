@@ -937,8 +937,8 @@ const WEEKS=[
   [['one','bir','I have one ball.'],['two','iki','Two goals for Uras!'],['three','üç','Three red cars.'],['four','dört','A car has four wheels.'],['five','beş','Five players.'],
    ['six','altı','Six balls in the bag.'],['seven','yedi',"I'm seven!"],['eight','sekiz','Eight cars in a race.'],['nine','dokuz','Number nine scores!'],['ten','on','Ten points! Great!']].map((x,i)=>W(x[0],x[1],{count:i+1},x[2]))},
  {n:4,lv:1,tr:'Sınıfım',en:'My Classroom',src:'1. sınıf: My Classroom · 2. sınıf: Classroom Life',chunk:"What's this? It's a pencil.",chunkTr:'Bu ne? Bu bir kalem.',words:[
-  W('book','kitap','📚','I like books.'),W('pencil','kurşun kalem','✏️','My pencil is red.'),W('bag','çanta','🎒','My ball is in my bag.'),W('chair','sandalye','🪑','Sit on your chair.'),
-  W('ruler','cetvel','📏','A long ruler.'),W('scissors','makas','✂️','Scissors cut paper.'),W('notebook','defter','📓','Draw a car in your notebook.'),W('crayon','boya kalemi','🖍️','A green crayon.'),
+  W('book','kitap','📚','I like books.'),W('pencil','kurşun kalem','✏️','My pencil is yellow.'),W('bag','çanta','🎒','My ball is in my bag.'),W('chair','sandalye','🪑','Sit on your chair.'),
+  W('ruler','cetvel','📏','A long ruler.'),W('scissors','makas','✂️','Scissors cut paper.'),W('notebook','defter','📓','Draw a car in your notebook.'),W('crayon','boya kalemi','🖍️','A red crayon.'),
   W('pen','tükenmez kalem','🖊️','Dora has a pen.'),W('open','aç','📖','Open your book.'),W('close','kapat','📕','Close your book.'),W('stand up','ayağa kalk','🧍','Stand up, please.')]},
  {n:5,lv:2,tr:'Oyuncaklar & Oyunlar',en:'Toys & Games',src:'1. sınıf: Toys, Hobbies',chunk:'I have a ball. I like games!',chunkTr:'Bir topum var. Oyunları severim!',words:[
   W('ball','top','⚽','Kick the ball!'),W('car','araba','🚗','My car is fast.'),W('bike','bisiklet','🚲','I ride my bike.'),W('train','tren','🚂','The train is long.'),
@@ -966,7 +966,7 @@ const WEEKS=[
   W('house','ev','🏠','This is my house.'),W('bedroom','yatak odası','🛌','My bed is in my bedroom.'),W('kitchen','mutfak','🍳','Mum is in the kitchen.'),W('bathroom','banyo','🛁','The bathroom is clean.'),
   W('sofa','kanepe','🛋️','I play games on the sofa.'),W('door','kapı','🚪','Open the door.'),W('window','pencere','🪟','Look out of the window.'),W('garden','bahçe','🏡','The ball is in the garden.')]},
  {n:12,lv:3,tr:'Kıyafet & Hava',en:'Clothes & Weather',src:'2. sınıf: Personal Life',chunk:"How's the weather? It's sunny!",chunkTr:'Hava nasıl? Güneşli!',words:[
-  W('T-shirt','tişört','👕','I have a red T-shirt.'),W('shoes','ayakkabı','👟','My football shoes are new.'),W('hat','şapka','👒','A blue hat.'),W('coat','mont','🧥','Wear your coat.'),
+  W('T-shirt','tişört','👕','I have a green T-shirt.'),W('shoes','ayakkabı','👟','My football shoes are new.'),W('hat','şapka','👒','A big hat.'),W('coat','mont','🧥','Wear your coat.'),
   W('sunny','güneşli','☀️',"It's sunny. Let's play!"),W('rainy','yağmurlu','🌧️',"It's rainy. Play at home."),W('snowy','karlı','❄️',"It's snowy!"),W('cold','soğuk','🥶',"It's cold today.")]}
 ];
 const NW=WEEKS.length;
@@ -1602,20 +1602,23 @@ const GAMES={
   round();
  },
  race(ctx,done){
-  const list=fillTo(ctx.words,4);const total=list.reduce((s,w)=>s+w.en.length,0);let got=0,i=0;
+  /* only letters are tiles; a hyphen or space (T-shirt, stand up) is shown already in place */
+  const isLt=c=>/\p{L}/u.test(c);
+  const list=fillTo(ctx.words,4);const total=list.reduce((s,w)=>s+w.en.split('').filter(isLt).length,0);let got=0,i=0;
   const pos=()=>`calc(${(got/total)*100}% - ${(got/total)*96}px)`;
   function round(){
    setProg(i,4);const t=list[i];const L=t.en.split('');let p=0;const ghost=i<ctx.lv.ghost;
-   const tiles=shuffle(L);
+   const skipP=()=>{while(p<L.length&&!isLt(L[p]))p++};skipP();
+   const tiles=shuffle(L.filter(isLt));
    stage.innerHTML=`<div class="road"><div class="tw-snow"></div><div class="lane"></div><div class="finish"></div><div class="racer" id="racer" style="left:${pos()}">${carSVG('#ef4444',10)}</div></div>
     <div class="qrow"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Harfleri sırayla seç!${ghost?'<br>Silik harfleri takip et.':''}</p><button class="speak" id="g-hint">🔊 Listen</button></div></div>
-    <div class="slots">${L.map((c,k)=>`<span class="slot" data-k="${k}">${ghost?`<em>${esc(c)}</em>`:''}</span>`).join('')}</div>
+    <div class="slots">${L.map((c,k)=>isLt(c)?`<span class="slot" data-k="${k}">${ghost?`<em>${esc(c)}</em>`:''}</span>`:`<span class="slot filled" data-k="${k}" style="border-bottom-color:transparent">${c===' '?'&nbsp;':esc(c)}</span>`).join('')}</div>
     <div class="tiles">${tiles.map((c,k)=>`<button class="tile" data-k="${k}">${esc(c)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
    $('#g-hint').onclick=()=>say(t.en);later(()=>say(t.en),350);
    stage.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
     if(p>=L.length||b.disabled)return;const c=tiles[+b.dataset.k];
     if(c===L[p]){
-     const s=stage.querySelector(`.slot[data-k="${p}"]`);s.textContent=c;s.classList.add('filled');b.disabled=true;p++;got++;tick();
+     const s=stage.querySelector(`.slot[data-k="${p}"]`);s.textContent=c;s.classList.add('filled');b.disabled=true;p++;skipP();got++;tick();
      $('#racer').style.left=pos();
      if(p===L.length){good();say(t.en);showFb(t,ctx.lv);later(()=>{i++;i<4?round():done()},1600)}
     }else{b.classList.add('no');bad();miss(t);later(()=>b.classList.remove('no'),450)}
@@ -1656,11 +1659,13 @@ GAMES.write=function(ctx,done){
  function round(){
   setProg(i,R);const t=order[i];const L=t.en.split('');
   let blanks;
-  if(lvn===1){const idx=L.map((_,k)=>k).filter(k=>k>0||L.length===1);blanks=sample(idx,Math.min(idx.length,L.length>=5?2:1))}
-  else if(lvn===2){blanks=L.map((_,k)=>k).filter(k=>k>0)}
-  else{blanks=L.map((_,k)=>k)}
+  /* only letters become boxes: a hyphen, space or apostrophe (T-shirt, stand up) is shown already filled */
+  const isL=k=>/\p{L}/u.test(L[k]);
+  if(lvn===1){const idx=L.map((_,k)=>k).filter(k=>isL(k)&&(k>0||L.length===1));blanks=sample(idx,Math.min(idx.length,L.length>=5?2:1))}
+  else if(lvn===2){blanks=L.map((_,k)=>k).filter(k=>k>0&&isL(k))}
+  else{blanks=L.map((_,k)=>k).filter(isL)}
   const gi=lvn===3?gapInfo(t):null;
-  if(lvn===3&&!gi)blanks=L.map((_,k)=>k).filter(k=>k>0);
+  if(lvn===3&&!gi)blanks=L.map((_,k)=>k).filter(k=>k>0&&isL(k));
   const boxes=L.map((c,k)=>blanks.includes(k)?`<input class="gapbox" data-k="${k}" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Harf ${k+1}">`:`<span class="gapfix">${esc(c)}</span>`).join('');
   const hint=lvn===1?'Eksik harfi yaz!':gi?'Cümledeki boşluğa kelimeyi yaz!':'Kelimenin geri kalanını yaz!';
   const line=gi?`<p class="gapsent">${esc(gi.before)}<span class="gapword">${boxes}</span>${esc(gi.after)}</p>`:`<div class="gapword big">${boxes}</div>`;
