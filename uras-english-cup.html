@@ -2139,10 +2139,37 @@ function decoBeat(){
  return `<div class="deco" aria-hidden="true"><i class="dspot p1"></i><i class="dspot p2"></i><i class="dball">🪩</i><i class="dball b2">🪩</i>
   ${[[8,12],[88,10],[20,34],[78,40],[50,22],[12,60],[90,66]].map(([x,y],k)=>`<i class="tw" style="left:${x}%;top:${y}%;animation-delay:${-k*.4}s">✦</i>`).join('')}
   ${bn.map((n,k)=>`<i class="bn" style="left:${6+k*16}%;animation-delay:${-k*.9}s">${n}</i>`).join('')}
-  ${['🎸','🎹','🎺','🎻','🎷','🪘','🪇','🎤'].map((m,k)=>`<i class="ins" style="${['left:2%;top:18%','right:2%;top:16%','left:3%;top:46%','right:3%;top:44%','left:22%;top:5%','right:22%;top:5%','left:4%;top:70%','right:4%;top:68%'][k]};animation-delay:${(-k*.275).toFixed(2)}s">${m}</i>`).join('')}
+  ${['🎸','🎹','🎺','🎻','🎷','🪘','🪇','🎤'].map((m,k)=>`<i class="ins" style="visibility:hidden;animation-delay:${(-k*.275).toFixed(2)}s">${m}</i>`).join('')}
   ${['🥁','🎸','🎺'].map((m,k)=>{const d=9+k*3;return `<i class="ins-fly ${k%2?'lt':'rt'}" style="top:${24+k*22}%;--d:${d}s;--dl:${(-k*d/3).toFixed(1)}s">${m}</i>`}).join('')}
   <i class="spk k1">🔊</i><i class="spk k2">🔊</i>
   <div class="eq">${Array.from({length:16},(_,k)=>`<span style="animation-delay:${-(k*37%9)/10}s"></span>`).join('')}</div></div>`;
+}
+/* Beat Drop: instruments go to free places only (never behind the picture, words, drum or bars), as near the
+   middle of each free area as possible, not squeezed into the corners. Flying ones use a free band or hide. */
+function fitBeat(){
+ const d=stage.querySelector('.deco');if(!d)return;
+ const S0=stage.getBoundingClientRect(),W=S0.width,H=S0.height,pad=8,busy=[];
+ const add=(q,p=0)=>{if(q.width>2&&q.height>2)busy.push({x:q.left-S0.left-p,y:q.top-S0.top-p,w:q.width+2*p,h:q.height+2*p})};
+ [...stage.children].forEach(e=>{if(e===d||e.classList.contains('pop-fx'))return;const r=document.createRange();r.selectNodeContents(e);[...r.getClientRects()].forEach(q=>add(q,pad))});
+ d.querySelectorAll('.eq,.spk,.dball').forEach(e=>add(e.getBoundingClientRect(),4));
+ const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+ /* free bands across the whole width for the flying ones */
+ const ys=busy.map(q=>[Math.max(0,q.y),Math.min(H,q.y+q.h)]).sort((a,b)=>a[0]-b[0]);
+ const gaps=[];let y=0;ys.forEach(([a,b])=>{if(a-y>=40)gaps.push([y,a]);y=Math.max(y,b)});if(H-y>=40)gaps.push([y,H]);
+ d.querySelectorAll('.ins-fly').forEach((e,k)=>{if(!gaps.length){e.style.display='none';return}
+  const [a,b]=gaps[k%gaps.length],fs=Math.min(30,(b-a)*.6);Object.assign(e.style,{top:(a+(b-a-fs)/2)+'px',fontSize:fs+'px',display:''})});
+ const sz=Math.max(26,Math.min(38,innerWidth*.06)),mx=Math.max(14,W*.06);
+ const spots=[];for(let x=mx;x<=W-mx-sz;x+=sz*.6)for(let y=6;y<=H-sz-6;y+=sz*.6)spots.push([x,y]);
+ /* score: free room around the spot (bigger = more central in its free area), plus a little randomness */
+ const room=([x,y])=>{let m=1e9;busy.forEach(q=>{const dx=Math.max(q.x-(x+sz),x-(q.x+q.w),0),dy=Math.max(q.y-(y+sz),y-(q.y+q.h),0);m=Math.min(m,Math.hypot(dx,dy))});
+  return Math.min(m,x,W-x-sz,y,H-y-sz)};
+ const box=([x,y])=>({x:x-8,y:y-16,w:sz+16,h:sz+24});
+ let cand=spots.filter(sp=>!busy.some(q=>hit(box(sp),q))).map(sp=>[sp,room(sp)+Math.random()*10]).sort((a,b)=>b[1]-a[1]);
+ const used=[];
+ d.querySelectorAll('.ins').forEach(e=>{
+  const c=cand.find(([sp])=>!used.some(u=>Math.hypot(u[0]-sp[0],u[1]-sp[1])<sz*2.2));
+  if(!c){e.style.display='none';return}
+  used.push(c[0]);Object.assign(e.style,{left:c[0][0]+'px',top:c[0][1]+'px',right:'auto',bottom:'auto',fontSize:sz+'px',visibility:'visible',display:''})});
 }
 function popFx(box,ems){
  /* big burst over the whole game area: every emoji twice, flying far out in all directions */
@@ -2267,6 +2294,7 @@ function startBeat(w){
   stage.innerHTML=decoBeat()+`<div class="bd-top"><div class="qpic">${pic(t.p)}</div><div><p class="hint">When this picture's word is<br>in the middle box, hit the drum!</p><button class="speak" id="bd-hint">🔊 Listen</button></div></div>
    <div class="bd-lane"><div class="bd-slot" id="bd-prev"></div><div class="bd-slot now" id="bd-now">…</div><div class="bd-slot" id="bd-next"></div></div>
    <button class="bd-pad" id="bd-pad" aria-label="Davula vur">🥁</button><div class="fb" id="fb"></div>`;
+  later(fitBeat,60);
   $('#bd-hint').onclick=()=>say(t.en);
   const now=$('#bd-now');
   /* short "wrong, try again" note under the drum; it hides itself after a second */
@@ -2296,7 +2324,7 @@ function startBeat(w){
  function finish(){
   typingKey=null;
   const stars=mist===0?3:mist<=4?2:1;
-  bonusEnd(S.beat,w,stars,'Beat Drop complete!',startBeat,['Great rhythm, Uras!','Harika ritim Uras!']);stage.insertAdjacentHTML('afterbegin',decoBeat());stage.classList.add('win');
+  bonusEnd(S.beat,w,stars,'Beat Drop complete!',startBeat,['Great rhythm, Uras!','Harika ritim Uras!']);stage.insertAdjacentHTML('afterbegin',decoBeat());stage.classList.add('win');later(fitBeat,60);
  }
  round();
 }
