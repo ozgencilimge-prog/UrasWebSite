@@ -279,6 +279,7 @@ button{font:inherit;color:inherit}
 #stage.neon .tt-tr{color:#e9d5ff}
 .tt-pic .pic svg{height:100%}
 .tt-word{display:flex;flex-wrap:wrap;justify-content:center;font-family:var(--display);font-size:clamp(36px,9vw,68px);gap:2px;min-height:1.2em}
+#stage .hint.tt-help{font-size:13px;opacity:.8;margin:0}
 .tt-word span{padding:0 2px;border-bottom:5px solid transparent;color:#9fb0a6}
 .tt-word span.d{color:var(--ok)}
 .tt-word span.c{color:var(--ink);border-bottom-color:var(--sun)}
@@ -2273,7 +2274,7 @@ function startTyping(){
    <div class="road${racing?' go':''}" id="road"><div class="tw-snow"></div><div class="speedl"></div><div class="lane"></div><div class="finish"></div><div class="racer rival" id="rival" style="left:${rivPos()}">${rivalCar(rivalC,level)}</div><div class="racer" id="racer" style="left:${carPos()}">${MINI_URAS}</div></div>
    ${fw?`<div class="tt-picrow"><div class="tt-pic">${pic(fw.p)}</div></div>`:''}
    <div class="tt-word" id="tt-word" aria-live="polite">${lettersHTML(letters,pos)}</div>
-   <p class="hint center">Klavyeden ya da aşağıdaki tuşlardan yaz.</p>
+   <p class="hint center tt-help">Type with your keyboard or touch the keys below.</p>
    <div class="kb">${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div class="kb-row">${r.split('').map(ch=>`<button class="key" data-key="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>`).join('')}<div class="kb-row"><button class="key space" data-key=" " tabindex="-1">space</button></div></div>`;
   $('#tt-say').onclick=()=>say(w);
   stage.querySelectorAll('.key').forEach(b=>b.onclick=()=>press(b.dataset.key));
