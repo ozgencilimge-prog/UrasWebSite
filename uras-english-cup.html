@@ -584,6 +584,59 @@ body::before{background:#0d0420}
 .ec-mic.on{background:#ff2e88;animation:ecpulse 1s infinite}
 @keyframes ecpulse{50%{box-shadow:0 0 0 10px rgba(255,46,136,.25)}}
 .ec-heard{text-align:center;color:#e9d5ff;font-size:15px;min-height:20px}
+/* Themed, moving backgrounds for Echo Parrot (jungle with birds) and Beat Drop (disco stage) */
+#stage.echo-bg,#stage.beat-bg{position:relative;overflow:hidden;isolation:isolate}
+#stage.echo-bg>*:not(.deco):not(.pop-fx),#stage.beat-bg>*:not(.deco):not(.pop-fx){position:relative;z-index:1}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco i{position:absolute;font-style:normal;line-height:1}
+#stage.echo-bg{background:linear-gradient(180deg,#0b3b4a 0%,#0f5132 55%,#14532d 100%);box-shadow:0 0 0 2px #4ade80,0 0 26px rgba(74,222,128,.5)}
+#stage.echo-bg .ch-line{position:relative}
+.deco .sun{top:-30px;right:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#ffe58a 0 35%,rgba(255,229,138,.25) 36% 60%,transparent 61%);animation:dcspin 18s linear infinite}
+.deco .leaf{font-size:48px;transform-origin:50% 100%;animation:dcsway 3.2s ease-in-out infinite}
+.deco .leaf.l1{left:-10px;bottom:-8px}.deco .leaf.l2{right:-6px;bottom:-10px;animation-delay:-1.2s;font-size:56px}
+.deco .leaf.l3{left:-14px;top:30%;animation-delay:-2s;font-size:40px}.deco .leaf.l4{right:-12px;top:38%;animation-delay:-.6s;font-size:42px}
+.deco .bird{font-size:30px;left:-50px;animation:dcfly 11s linear infinite}
+.deco .bird b{display:inline-block;animation:dcflap .35s ease-in-out infinite alternate}
+.deco .bird.b1{top:6%}.deco .bird.b2{top:20%;font-size:24px;animation-duration:14s;animation-delay:-5s}
+.deco .bird.b3{top:62%;font-size:22px;animation-duration:16s;animation-delay:-9s}.deco .bird.b4{top:80%;font-size:28px;animation-duration:12s;animation-delay:-3s}
+.deco .bird.rev{animation-name:dcflyr}.deco .bird.rev b{transform:scaleX(-1)}
+.deco .sit{font-size:30px;animation:dchop 1.6s ease-in-out infinite}
+.deco .sit.s1{left:4%;top:44%}.deco .sit.s3{left:46%;bottom:2px;animation-delay:-.4s}.deco .sit.s2{right:5%;top:50%;animation-delay:-.8s}
+.deco .cloud{font-size:44px;opacity:.55;animation:dcdrift 26s linear infinite}
+.deco .cloud.c1{top:2%;left:-60px}.deco .cloud.c2{top:12%;left:-60px;animation-delay:-13s;font-size:34px}
+.deco .note{color:#fff59d;font-size:22px;bottom:-30px;animation:dcrise 6s linear infinite;text-shadow:0 0 8px rgba(255,245,157,.8)}
+#stage.echo-bg.party .deco .sit,#stage.echo-bg.party .deco .bird b{animation-duration:.18s}
+@keyframes dcfly{0%{transform:translateX(0) translateY(0)}25%{transform:translateX(30vw) translateY(-14px)}50%{transform:translateX(60vw) translateY(8px)}75%{transform:translateX(90vw) translateY(-10px)}100%{transform:translateX(130vw) translateY(0)}}
+@keyframes dcflyr{0%{transform:translateX(130vw)}100%{transform:translateX(0)}}
+@keyframes dcflap{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-6px) rotate(8deg)}}
+@keyframes dcsway{50%{transform:rotate(10deg)}}
+@keyframes dchop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-12px)}}
+@keyframes dcdrift{to{transform:translateX(140vw)}}
+@keyframes dcspin{to{transform:rotate(360deg)}}
+@keyframes dcrise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+#stage.beat-bg{background:radial-gradient(ellipse at 50% 0%,#3b0764 0%,#1e0a3c 45%,#0d0420 100%);box-shadow:0 0 0 2px #ff8c1a,0 0 26px rgba(255,140,26,.5)}
+.deco .ball{top:-4px;left:12%;font-size:42px;transform-origin:50% -40px;animation:dcswing 2.2s ease-in-out infinite}
+.deco .ball.b2{left:88%;animation-delay:-1.1s}
+.deco .spot{top:-40px;width:140px;height:120%;opacity:.42;filter:blur(2px);transform-origin:50% 0}
+.deco .spot.p1{left:6%;background:linear-gradient(180deg,#ff2e88,transparent 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);animation:dcbeam 4s ease-in-out infinite}
+.deco .spot.p2{right:6%;background:linear-gradient(180deg,#22d3ee,transparent 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);animation:dcbeam 4s ease-in-out infinite reverse}
+.deco .tw{color:#fff;font-size:16px;animation:dctw 1.6s ease-in-out infinite}
+.deco .eq{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:flex-end;gap:4px;padding:0 6px;opacity:.55}
+.deco .eq span{flex:1;height:100%;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#ff2e88,#ffc93c);transform-origin:50% 100%;animation:dceq .9s ease-in-out infinite alternate}
+.deco .bn{font-size:26px;bottom:-30px;animation:dcrise 5s linear infinite}
+.deco .spk{font-size:40px;bottom:64px;animation:dcthump .55s ease-in-out infinite alternate}
+.deco .spk.k1{left:2%}.deco .spk.k2{right:2%}
+#stage.beat-bg.thump .deco .eq span{animation:none;transform:scaleY(1)}
+#stage.beat-bg.thump{box-shadow:0 0 0 3px #ffc93c,0 0 36px rgba(255,201,60,.75)}
+#stage.beat-bg.win .deco .spot{opacity:.55}
+.pop-fx{position:absolute;left:50%;top:50%;font-size:44px;pointer-events:none;z-index:3;animation:dcpop .9s ease-out forwards}
+@keyframes dcswing{0%,100%{transform:translateX(-50%) rotate(-12deg)}50%{transform:translateX(-50%) rotate(12deg)}}
+@keyframes dcbeam{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+@keyframes dctw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes dceq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+@keyframes dcthump{from{transform:scale(1)}to{transform:scale(1.18)}}
+@keyframes dcpop{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.deco i,.deco .eq span{animation:none !important}.deco .bird,.deco .note,.deco .bn,.deco .cloud{display:none}}
 /* Beat Drop */
 .bd-top{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
 .bd-lane{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;align-items:center;margin:8px 0}
@@ -1510,7 +1563,7 @@ function openPlay(){
  if(!clock){let n=0;clock=setInterval(()=>{const k=today();S.secs[k]=(S.secs[k]||0)+1;if(++n%5===0)save()},1000)}
 }
 function closePlay(){
- $('#play').hidden=true;document.body.style.overflow='';stage.classList.remove('neon');
+ $('#play').hidden=true;document.body.style.overflow='';stage.classList.remove('neon','echo-bg','beat-bg','party','win','thump');
  timers.forEach(clearTimeout);timers=[];clearInterval(clock);clock=null;
  if(session&&session.iv)clearInterval(session.iv);
  if(session&&session.rec)try{session.rec.abort()}catch(e){}
@@ -1903,13 +1956,35 @@ function bonusCard(cls,ic,name,t1,t2,s,act){
  return `<div class="fx ${cls} ${s?'done':'open'}"><span class="mnum" aria-hidden="true">${ic}</span><h3>${name}</h3><div class="ti"><span>${t1}</span><span>${t2}</span></div><span class="st">${s?'Completed ✓ '+'★'.repeat(s):'Bonus'}</span><button class="btn small${s?' ghost':''}" data-act="${act}">${s?'Replay':'Play'}</button></div>`;
 }
 
+/* Moving backgrounds for the bonus games (decor only: no clicks, behind the game) */
+function decoEcho(){
+ const birds=['🐦','🐤','🕊️','🐥'],notes=['♪','♫','♪','♬'];
+ return `<div class="deco" aria-hidden="true"><i class="sun"></i><i class="cloud c1">☁️</i><i class="cloud c2">☁️</i>
+  ${birds.map((b,k)=>`<i class="bird b${k+1}${k%2?' rev':''}"><b>${b}</b></i>`).join('')}
+  <i class="sit s1">🐤</i><i class="sit s2">🐦</i><i class="sit s3">🐥</i>
+  <i class="leaf l1">🌿</i><i class="leaf l2">🌴</i><i class="leaf l3">🍃</i><i class="leaf l4">🌿</i>
+  ${notes.map((n,k)=>`<i class="note" style="left:${12+k*22}%;animation-delay:${-k*1.5}s">${n}</i>`).join('')}</div>`;
+}
+function decoBeat(){
+ const bn=['🎵','🎶','⭐','🎵','🎶','✨'];
+ return `<div class="deco" aria-hidden="true"><i class="spot p1"></i><i class="spot p2"></i><i class="ball">🪩</i><i class="ball b2">🪩</i>
+  ${[[8,12],[88,10],[20,34],[78,40],[50,22],[12,60],[90,66]].map(([x,y],k)=>`<i class="tw" style="left:${x}%;top:${y}%;animation-delay:${-k*.4}s">✦</i>`).join('')}
+  ${bn.map((n,k)=>`<i class="bn" style="left:${6+k*16}%;animation-delay:${-k*.9}s">${n}</i>`).join('')}
+  <i class="spk k1">🔊</i><i class="spk k2">🔊</i>
+  <div class="eq">${Array.from({length:16},(_,k)=>`<span style="animation-delay:${-(k*37%9)/10}s"></span>`).join('')}</div></div>`;
+}
+function popFx(box,ems){
+ ems.forEach((e,k)=>{const el=document.createElement('i');el.className='pop-fx';el.textContent=e;const a=k/ems.length*Math.PI*2;
+  el.style.setProperty('--dx',Math.cos(a)*110+'px');el.style.setProperty('--dy',Math.sin(a)*90+'px');box.appendChild(el);setTimeout(()=>el.remove(),950)});
+}
+
 /* ---------- Echo Parrot: 7th (bonus) card of every week ----------
    5 rounds: the sentence of the week + 4 example sentences. The parrot says it, Uras says it back into
    the microphone; the words he says light up green. No microphone (or it does not hear him)? "I said it!" goes on. */
 function echoCard(){return bonusCard('echofx','🦜','Echo Parrot','🦜 Listen','🎤 Say it back',S.echo[view]||0,'echo')}
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 function startEcho(w){
- const Wk=WEEKS[w-1];session={echo:true};openPlay();stage.classList.add('neon');
+ const Wk=WEEKS[w-1];session={echo:true};openPlay();stage.classList.add('neon','echo-bg');
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const clean=t=>t.toLowerCase().replace(/[^a-z']/g,'');
  const rounds=[Wk.chunk].concat(sample(Wk.words.filter(x=>x.ex),4).map(x=>x.ex));
@@ -1917,7 +1992,8 @@ function startEcho(w){
  function round(){
   const text=rounds[ri],T=text.split(' ');
   setProg(ri,rounds.length);$('#play-title').textContent=`Echo Parrot · Week ${w} · ${ri+1} / ${rounds.length}`;
-  stage.innerHTML=`<div class="ec-parrot" id="ec-p" aria-hidden="true">🦜</div>
+  stage.classList.remove('party');
+  stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true">🦜</div>
    <p class="hint center">Papağanı dinle, sonra ${SR?'🎤 düğmesine bas ve ':''}cümleyi yüksek sesle söyle!</p>
    <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w" data-i="${i}">${esc(t)}</span>`).join(' ')}</div>
    <p class="ec-heard" id="ec-heard"></p>
@@ -1948,7 +2024,7 @@ function startEcho(w){
     const m=$('#ec-mic');if(!m)return;m.classList.remove('on');m.textContent='🎤 Try again';
     const f=$('#fb');
     if(lit.size>=Math.ceil(T.length/2)){
-     if(!won){won=true;heardOk++;good()}
+     if(!won){won=true;heardOk++;good();stage.classList.add('party');popFx(stage,['🐦','🐤','🪶','⭐','🐥','🪶'])}
      $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> Papağan seni duydu!</span>';f.classList.add('show');
      const n=$('#ec-next');n.classList.remove('ghost');n.textContent=ri+1<rounds.length?'Next ▶':'Finish ▶';
     }else{f.innerHTML='<span>Bir daha dene! Yüksek ve yavaş söyle. 🔊 ile tekrar dinleyebilirsin.</span>';f.classList.add('show')}
@@ -1959,10 +2035,10 @@ function startEcho(w){
   };
   later(talk,300);
  }
- function next(){if(session.rec)try{session.rec.abort()}catch(e){}session.rec=null;ri++;ri<rounds.length?round():finish()}
+ function next(){if(session.rec)try{session.rec.abort()}catch(e){}session.rec=null;popFx(stage,['🐦','🪶','🐤']);ri++;ri<rounds.length?round():finish()}
  function finish(){
   const stars=!SR||heardOk>=3?3:heardOk>=1?2:1;
-  bonusEnd(S.echo,w,stars,'Echo Parrot complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);
+  bonusEnd(S.echo,w,stars,'Echo Parrot complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);stage.insertAdjacentHTML('afterbegin',decoEcho());stage.classList.add('party');
  }
  round();
 }
@@ -1972,7 +2048,7 @@ function startEcho(w){
    When the word of the picture is in the middle box, hit the drum (tap, or Space key). Missed? It comes back. */
 function beatCard(){return bonusCard('beatfx','🎯','Beat Drop','🖼️ See the picture','🥁 Hit on the word',S.beat[view]||0,'beat')}
 function startBeat(w){
- const Wk=WEEKS[w-1];session={beat:true};openPlay();stage.classList.add('neon');
+ const Wk=WEEKS[w-1];session={beat:true};openPlay();stage.classList.add('neon','beat-bg');
  const BEAT=1100,ROUNDS=Math.min(8,Wk.words.length);
  const targets=sample(Wk.words,ROUNDS);
  let ri=0,mist=0;
@@ -1982,7 +2058,8 @@ function startBeat(w){
   const mk=()=>{const q=sample(others,1+Math.floor(Math.random()*3));q.push(t);return q};
   let queue=mk(),cur=null,tapped=false,done=false;
   setProg(ri,ROUNDS);$('#play-title').textContent=`Beat Drop · Week ${w} · ${ri+1} / ${ROUNDS}`;
-  stage.innerHTML=`<div class="bd-top"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Bu resmin kelimesi ortadaki<br>kutuya gelince davula vur!</p><button class="speak" id="bd-hint">🔊 Listen</button></div></div>
+  stage.classList.remove('win');
+  stage.innerHTML=decoBeat()+`<div class="bd-top"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Bu resmin kelimesi ortadaki<br>kutuya gelince davula vur!</p><button class="speak" id="bd-hint">🔊 Listen</button></div></div>
    <div class="bd-lane"><div class="bd-slot" id="bd-prev"></div><div class="bd-slot now" id="bd-now">…</div><div class="bd-slot" id="bd-next"></div></div>
    <button class="bd-pad" id="bd-pad" aria-label="Davula vur">🥁</button><div class="fb" id="fb"></div>`;
   $('#bd-hint').onclick=()=>say(t.en);
@@ -1995,12 +2072,13 @@ function startBeat(w){
    now.className='bd-slot now';void now.offsetWidth;now.classList.add('pop');now.textContent=cur.en;
    $('#bd-next').textContent=queue[0].en;
    tone(110,.14,'sine',.35);tone(220,.05,'triangle',.08);
+   stage.classList.add('thump');later(()=>stage.classList.remove('thump'),140);
    later(show,BEAT);
   }
   function hit(){
    if(done||!cur||tapped)return;tapped=true;
    if(cur.en===t.en){
-    done=true;now.classList.add('hit');good();say(t.en);showFb(t);
+    done=true;now.classList.add('hit');good();say(t.en);showFb(t);stage.classList.add('win');popFx(stage,['🎉','⭐','🎵','✨','🥁','🎶','💥']);
     later(()=>{ri++;ri<ROUNDS?round():finish()},1600);
    }else{now.classList.add('wrong');bad();mist++}
   }
@@ -2011,7 +2089,7 @@ function startBeat(w){
  function finish(){
   typingKey=null;
   const stars=mist===0?3:mist<=4?2:1;
-  bonusEnd(S.beat,w,stars,'Beat Drop complete!',startBeat,['Great rhythm, Uras!','Harika ritim Uras!']);
+  bonusEnd(S.beat,w,stars,'Beat Drop complete!',startBeat,['Great rhythm, Uras!','Harika ritim Uras!']);stage.insertAdjacentHTML('afterbegin',decoBeat());stage.classList.add('win');
  }
  round();
 }
