@@ -605,20 +605,23 @@ body::before{background:#0d0420}
 .deco .leaf{font-size:48px;transform-origin:50% 100%;animation:dcsway 3.2s ease-in-out infinite}
 .deco .leaf.l1{left:-10px;bottom:-8px}.deco .leaf.l2{right:-6px;bottom:-10px;animation-delay:-1.2s;font-size:56px}
 .deco .leaf.l3{left:-14px;top:30%;animation-delay:-2s;font-size:40px}.deco .leaf.l4{right:-12px;top:38%;animation-delay:-.6s;font-size:42px}
-.deco .bird{font-size:30px;left:-50px;animation:dcfly 11s linear infinite}
-.deco .bird b{display:inline-block;animation:dcflap .35s ease-in-out infinite alternate}
-.deco .bird.b1{top:6%}.deco .bird.b2{top:20%;font-size:24px;animation-duration:14s;animation-delay:-5s}
-.deco .bird.b3{top:62%;font-size:22px;animation-duration:16s;animation-delay:-9s}.deco .bird.b4{top:80%;font-size:28px;animation-duration:12s;animation-delay:-3s}
-.deco .bird.rev{animation-name:dcflyr}.deco .bird.rev b{transform:scaleX(-1)}
+.deco .bird{left:-60px;animation:dcfly var(--d) linear var(--dl) infinite}
+.deco .bird.lt{animation-name:dcflyl}
+.deco .bird s{display:inline-block;text-decoration:none;animation:dcwave var(--w) ease-in-out var(--dl) infinite alternate}
+.deco .bird u{display:inline-block;text-decoration:none}
+.deco .bird.rt u{transform:scaleX(-1)} /* bird emojis look left: turn the ones flying right */
+.deco .bird img{width:1.25em;height:1.25em;display:block}
+.deco .bird b{display:inline-block;transform-origin:50% 60%;animation:dcflap .28s ease-in-out infinite alternate}
 .deco .sit{font-size:30px;animation:dchop 1.6s ease-in-out infinite}
 .deco .sit.s1{left:4%;top:44%}.deco .sit.s3{left:46%;bottom:2px;animation-delay:-.4s}.deco .sit.s2{right:5%;top:50%;animation-delay:-.8s}
 .deco .cloud{font-size:44px;opacity:.55;animation:dcdrift 26s linear infinite}
 .deco .cloud.c1{top:2%;left:-60px}.deco .cloud.c2{top:12%;left:-60px;animation-delay:-13s;font-size:34px}
 .deco .dnote{color:#fff59d;font-size:22px;bottom:-30px;animation:dcrise 6s linear infinite;text-shadow:0 0 8px rgba(255,245,157,.8)}
 #stage.echo-bg.party .deco .sit,#stage.echo-bg.party .deco .bird b{animation-duration:.18s}
-@keyframes dcfly{0%{transform:translateX(0) translateY(0)}25%{transform:translateX(30vw) translateY(-14px)}50%{transform:translateX(60vw) translateY(8px)}75%{transform:translateX(90vw) translateY(-10px)}100%{transform:translateX(130vw) translateY(0)}}
-@keyframes dcflyr{0%{transform:translateX(130vw)}100%{transform:translateX(0)}}
-@keyframes dcflap{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-6px) rotate(8deg)}}
+@keyframes dcfly{from{left:-60px}to{left:calc(100% + 60px)}}
+@keyframes dcflyl{from{left:calc(100% + 60px)}to{left:-60px}}
+@keyframes dcwave{from{transform:translateY(calc(var(--amp) * -1)) rotate(-4deg)}to{transform:translateY(var(--amp)) rotate(4deg)}}
+@keyframes dcflap{from{transform:scaleY(1) rotate(-6deg)}to{transform:scaleY(.82) rotate(6deg)}}
 @keyframes dcsway{50%{transform:rotate(10deg)}}
 @keyframes dchop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-12px)}}
 @keyframes dcdrift{to{transform:translateX(140vw)}}
@@ -2010,9 +2013,11 @@ function bonusCard(cls,ic,name,t1,t2,s,act){
 
 /* Moving backgrounds for the bonus games (decor only: no clicks, behind the game) */
 function decoEcho(){
- const birds=['🐦','🐤','🕊️','🐥'],notes=['♪','♫','♪','♬'];
+ /* 3D pictures (same on every phone, all look left): bird and parrot */
+ const birds=['1f426','1f99c','1f426','1f426','1f99c','1f426'],notes=['♪','♫','♪','♬'];
  return `<div class="deco" aria-hidden="true"><i class="sun"></i><i class="cloud c1">☁️</i><i class="cloud c2">☁️</i>
-  ${birds.map((b,k)=>`<i class="bird b${k+1}${k%2?' rev':''}"><b>${b}</b></i>`).join('')}
+  ${birds.map((b,k)=>{const rt=Math.random()<.5,d=7+Math.random()*7;
+   return `<i class="bird ${rt?'rt':'lt'}" style="top:${4+k*15+Math.random()*8}%;font-size:${30+Math.round(Math.random()*16)}px;--d:${d.toFixed(1)}s;--dl:${(-Math.random()*d).toFixed(1)}s;--w:${(1+Math.random()*1.2).toFixed(1)}s;--amp:${10+Math.round(Math.random()*18)}px"><s><u><b><img src="img3d/${b}.webp" alt="" draggable="false"></b></u></s></i>`}).join('')}
   <i class="sit s1">🐤</i><i class="sit s2">🐦</i><i class="sit s3">🐥</i>
   <i class="leaf l1">🌿</i><i class="leaf l2">🌴</i><i class="leaf l3">🍃</i><i class="leaf l4">🌿</i>
   ${notes.map((n,k)=>`<i class="dnote" style="left:${12+k*22}%;animation-delay:${-k*1.5}s">${n}</i>`).join('')}</div>`;
