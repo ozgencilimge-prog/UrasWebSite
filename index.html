@@ -653,10 +653,10 @@ body::before{background:#0d0420}
 .deco .bird.lt{animation-name:dcflyl}
 .deco .bird s{display:inline-block;text-decoration:none;animation:dcwave var(--w) ease-in-out var(--dl) infinite alternate}
 .deco .bird u{display:inline-block;text-decoration:none}
-.deco .bird.rt u{transform:scaleX(-1)} /* bird emojis look left: turn the ones flying right */
-.deco .bird img{width:2.4em;height:auto;display:block;filter:saturate(1.35) contrast(1.05)}
+.deco .bird.lt u{transform:scaleX(-1)} /* Mavis flying stickers look right: turn the ones flying left */
+.deco .bird img{width:2.4em;height:auto;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .deco .bird b{animation:none !important}
-.deco .sit img{width:64px;height:auto;display:block;filter:saturate(1.3)}.deco .sit.s3 img{width:44px}
+.deco .sit img{width:clamp(54px,11vw,84px);height:auto;display:block;opacity:.92;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .deco .bird b{display:inline-block;transform-origin:50% 60%;animation:dcflap .28s ease-in-out infinite alternate}
 .deco .sit{font-size:30px;animation:dchop 1.6s ease-in-out infinite}
 .deco .sit.s1{left:3%;top:9%}.deco .sit.s3{left:46%;bottom:2px;animation-delay:-.4s}.deco .sit.s2{right:3%;top:30%;animation-delay:-.8s}
@@ -2094,13 +2094,15 @@ function bonusCard(cls,ic,name,t1,t2,s,act){
 
 /* Moving backgrounds for the bonus games (decor only: no clicks, behind the game) */
 function decoEcho(){
- /* 3D pictures (same on every phone, all look left): bird and parrot */
- /* real budgie photos (Wikimedia Commons, see credits in birds/CREDITS.txt), made into stickers like Mavis */
- const birds=['fly1','fly2','fly1','fly2','fly1','fly2'],notes=['♪','♫','♪','♬'];
+ /* Mavis stickers (cut from the family's sticker sheet, mavis/m1..m12): two flying poses cross the sky,
+    six of the others sit around the edges, a new random set every round */
+ const fly=['m1','m5','m1','m5'],notes=['♪','♫','♪','♬'];
+ const sitters=sample(['m2','m3','m4','m6','m7','m8','m9','m10','m11','m12'],6);
+ const spots=['left:1%;top:3%','right:1%;top:3%','left:0;top:40%','right:0;top:44%','left:2%;bottom:2px','right:2%;bottom:2px'];
  return `<div class="deco" aria-hidden="true"><i class="sun"></i><i class="cloud c1">☁️</i><i class="cloud c2">☁️</i>
-  ${birds.map((b,k)=>{const rt=Math.random()<.5,d=7+Math.random()*7;
-   return `<i class="bird ${rt?'rt':'lt'}" style="top:${4+k*15+Math.random()*8}%;font-size:${30+Math.round(Math.random()*16)}px;--d:${d.toFixed(1)}s;--dl:${(-Math.random()*d).toFixed(1)}s;--w:${(1+Math.random()*1.2).toFixed(1)}s;--amp:${10+Math.round(Math.random()*18)}px"><s><u><b><img src="birds/${b}.webp" alt="" draggable="false"></b></u></s></i>`}).join('')}
-  <i class="sit s1"><img src="birds/sit1.webp" alt="" draggable="false"></i><i class="sit s2"><img src="birds/sit3.webp" alt="" draggable="false"></i><i class="sit s3"><img src="birds/sit2.webp" alt="" draggable="false"></i>
+  ${fly.map((b,k)=>{const rt=Math.random()<.5,d=8+Math.random()*7;
+   return `<i class="bird ${rt?'rt':'lt'}" style="top:${6+k*20+Math.random()*8}%;font-size:${26+Math.round(Math.random()*12)}px;--d:${d.toFixed(1)}s;--dl:${(-Math.random()*d).toFixed(1)}s;--w:${(1+Math.random()*1.2).toFixed(1)}s;--amp:${10+Math.round(Math.random()*18)}px"><s><u><b><img src="mavis/${b}.webp" alt="" draggable="false"></b></u></s></i>`}).join('')}
+  ${sitters.map((m,k)=>`<i class="sit mv" style="${spots[k]};animation-delay:${(-k*.37).toFixed(2)}s"><img src="mavis/${m}.webp" alt="" draggable="false" style="transform:rotate(${(Math.random()*16-8).toFixed(0)}deg)"></i>`).join('')}
   <i class="leaf l1">🌿</i><i class="leaf l2">🌴</i><i class="leaf l3">🍃</i><i class="leaf l4">🌿</i>
   ${notes.map((n,k)=>`<i class="dnote" style="left:${12+k*22}%;animation-delay:${-k*1.5}s">${n}</i>`).join('')}</div>`;
 }
@@ -2857,7 +2859,7 @@ function renderParent(){
    ${top.length?`<ul class="mlist">${top.map(([en,c])=>{const w=findWord(en);return `<li><button class="speak" data-word="${esc(en)}" aria-label="${esc(en)} dinle">🔊</button><b>${esc(en)}</b> ${w?'· '+esc(w.tr):''}<span>${c} hata</span></li>`}).join('')}</ul>`:'<p class="note">Henüz hata kaydı yok.</p>'}</div>
 
   <div><h3>ADHD Tips · DEHB için ipuçları</h3>
-   <ul class="tips"><li>Her gün aynı saatte kısa bir oturum yapın: 1 maç yeter (yaklaşık 10 dk).</li><li>Görevler arasında 3 saniyelik kısa bir hareket molası var, sonra oyun kendiliğinden devam eder.</li><li>Yanlış cevabın cezası yok, sadece tekrar var. Sonucu değil çabayı övün.</li><li>Haftanın cümlesini gün içinde oyunda kullanın, örneğin "Pass me the <b>blue</b> car!".</li></ul><p class="note" style="font-size:12px;margin-top:10px">Görsel kaynakları: muhabbet kuşu fotoğrafları Wikimedia Commons'tan (Auckland Museum, CC BY 2.0 · Amos T Fairchild, CC BY-SA 3.0 · Klaus Sure, serbest kullanım), arka planları silindi. 3D resimler: Microsoft Fluent Emoji (MIT).</p></div>
+   <ul class="tips"><li>Her gün aynı saatte kısa bir oturum yapın: 1 maç yeter (yaklaşık 10 dk).</li><li>Görevler arasında 3 saniyelik kısa bir hareket molası var, sonra oyun kendiliğinden devam eder.</li><li>Yanlış cevabın cezası yok, sadece tekrar var. Sonucu değil çabayı övün.</li><li>Haftanın cümlesini gün içinde oyunda kullanın, örneğin "Pass me the <b>blue</b> car!".</li></ul><p class="note" style="font-size:12px;margin-top:10px">Görsel kaynakları: 3D resimler: Microsoft Fluent Emoji (MIT).</p></div>
 
   <div class="row" style="justify-content:flex-start"><button class="btn small ghost" id="p-reset">İlerlemeyi sıfırla</button><span id="p-confirm" hidden><button class="btn small danger" id="p-reset-yes">Evet, ilerlemeyi sil</button> <button class="link" id="p-reset-no">Vazgeç</button></span></div>
   <p class="note">İlerleme bu cihazdaki tarayıcıda saklanır. Başka cihazdan açılırsa sıfırdan başlar. Sıfırlama fotoğrafı silmez.</p>`;
