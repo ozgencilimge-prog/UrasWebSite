@@ -1268,18 +1268,18 @@ function carSVG(c,num,v){v=v||0;const body=v%5,t=Math.floor(v/20)%3,K='#132029',
 /* Cartoon race minis (like Uras's car picture): black roof, rear spoiler, a big eye on the windscreen,
    a smiling front, chequered mirror, black side stripes and a round badge with a name or number */
 let miniUid=0;
-function miniCar(c,label,st){
+function miniCar(c,label,st,plain){ /* plain: one colour only (colour words), no stripes or badge */
  st=st||'#132029';const K='#132029',T='#2a3442',id='mc'+(++miniUid),txt=String(label||'');
  let s=`<svg viewBox="0 0 124 64" aria-hidden="true"><defs><pattern id="${id}" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><rect width="2.4" height="2.4" fill="#fff"/><rect width="1.2" height="1.2" fill="${K}"/><rect x="1.2" y="1.2" width="1.2" height="1.2" fill="${K}"/></pattern></defs>`;
  s+=`<path d="M33 7 L33 16" stroke="${K}" stroke-width="2.4"/><path d="M24 5 L42 5 L42 8.5 L27 9.5Z" fill="${c}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><rect x="34" y="5.6" width="7.2" height="2.6" fill="url(#${id})"/>`; /* rear spoiler on the roof */
  s+=`<path d="M20 46 L20 33 Q20 27 27 26 L36 25 L42 15 Q44 12 50 12 L82 12 Q87 12 89 16 L95 25 L102 27 Q108 29 108 36 L108 46 Q108 50 104 50 L24 50 Q20 50 20 46Z" fill="${c}" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>`;
- s+=`<path d="M96 26.5 L106 30" stroke="${st}" stroke-width="3" stroke-linecap="round"/>`; /* bonnet stripe */
+  if(!plain)s+=`<path d="M96 26.5 L106 30" stroke="${st}" stroke-width="3" stroke-linecap="round"/>`; /* bonnet stripe */
  s+=`<rect x="38" y="8" width="54" height="7" rx="3.5" fill="${K}"/><path d="M50 8 L47 1.5" stroke="${K}" stroke-width="1.4" stroke-linecap="round"/>`;
  s+=['M46 17 L40 25.5 L62 25.5 L62 17Z','M66 17 L66 25.5 L91 25.5 L86 18 Q85 17 83 17Z'].map(d=>`<path d="${d}" fill="${T}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`).join('');
  s+=`<path d="M48 18.5 L44 24" stroke="#fff" stroke-width="1.2" opacity=".35"/>`;
  s+=`<ellipse cx="81" cy="21.2" rx="5.2" ry="4.1" fill="#fff" stroke="${K}" stroke-width="1.2"/><circle cx="83" cy="21.6" r="2.3" fill="${K}"/><circle cx="83.8" cy="20.8" r=".8" fill="#fff"/>`; /* the eye */
- s+=`<rect x="21" y="39" width="86" height="3.4" fill="${st}"/><rect x="21" y="44.2" width="86" height="1.8" fill="${st}"/>`; /* stripes */
- s+=`<ellipse cx="62" cy="37.5" rx="${txt.length>2?13:9.5}" ry="9.5" fill="#fff" stroke="${K}" stroke-width="2"/><text x="62" y="${txt.length>2?39.8:41}" text-anchor="middle" font-size="${txt.length>2?6.6:10}" font-family="Arial,sans-serif" font-weight="900" fill="${K}" font-style="italic">${txt}</text>`;
+  if(!plain)s+=`<rect x="21" y="39" width="86" height="3.4" fill="${st}"/><rect x="21" y="44.2" width="86" height="1.8" fill="${st}"/>`; /* stripes */
+  if(!plain)s+=`<ellipse cx="62" cy="37.5" rx="${txt.length>2?13:9.5}" ry="9.5" fill="#fff" stroke="${K}" stroke-width="2"/><text x="62" y="${txt.length>2?39.8:41}" text-anchor="middle" font-size="${txt.length>2?6.6:10}" font-family="Arial,sans-serif" font-weight="900" fill="${K}" font-style="italic">${txt}</text>`;
  s+=`<rect x="89" y="21.5" width="6.5" height="4.2" rx="1.6" fill="url(#${id})" stroke="${K}" stroke-width="1"/>`; /* chequered mirror */
  s+=`<circle cx="103.2" cy="32.6" r="3.8" fill="#ffe27a" stroke="#fff" stroke-width="1.3"/><circle cx="103.2" cy="32.6" r="3.8" fill="none" stroke="${K}" stroke-width=".8"/>`;
  s+=`<path d="M98.5 39.5 Q104 48.5 109 39.8 Z" fill="#fff" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/><path d="M101.5 41 L101.9 44 M104 41.3 L104.2 45.4 M106.5 41 L106.3 44" stroke="${K}" stroke-width=".7"/>`; /* big smile */
@@ -1356,7 +1356,7 @@ const JUMP_SVG='<svg viewBox="0 0 100 110" aria-hidden="true"><ellipse class="js
  +'<circle cx="45.5" cy="22" r="1.8" fill="#1f2329"/><circle cx="54.5" cy="22" r="1.8" fill="#1f2329"/><path d="M45 27 q5 5 10 0" fill="none" stroke="#1f2329" stroke-width="2" stroke-linecap="round"/>'
  +'</g></svg>';
 function pic(p){
- if(p.car)return `<span class="pic">${carSVG(p.car)}</span>`;
+ if(p.car)return `<span class="pic">${miniCar(p.car,'',null,true)}</span>`; /* colour words: a little mini car in that colour */
  if(p.dpad)return `<span class="pic">${dpadSVG(p.dpad)}</span>`;
  if(p.jump)return `<span class="pic jumpy">${JUMP_SVG}</span>`;
  if(p.count)return `<span class="pic count" data-n="${p.count}">${countSVG(p.count)}</span>`;
