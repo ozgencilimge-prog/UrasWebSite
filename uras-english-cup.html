@@ -659,7 +659,7 @@ body::before{background:#0d0420}
 #stage.echo-bg>*:not(.deco):not(.pop-fx),#stage.beat-bg>*:not(.deco):not(.pop-fx),#stage.chant-bg>*:not(.deco):not(.pop-fx){position:relative;z-index:1}
 .deco{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .deco i{position:absolute;font-style:normal;line-height:1}
-#stage.echo-bg{background:linear-gradient(180deg,#0b3b4a 0%,#0f5132 55%,#14532d 100%);box-shadow:0 0 0 2px #4ade80,0 0 26px rgba(74,222,128,.5)}
+#stage.echo-bg{padding-bottom:78px;background:linear-gradient(180deg,#0b3b4a 0%,#0f5132 55%,#14532d 100%);box-shadow:0 0 0 2px #4ade80,0 0 26px rgba(74,222,128,.5)}
 #stage.echo-bg .ch-line{position:relative}
 .deco .sun{top:-30px;right:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#ffe58a 0 35%,rgba(255,229,138,.25) 36% 60%,transparent 61%);animation:dcspin 18s linear infinite}
 .deco .leaf{font-size:48px;transform-origin:50% 100%;animation:dcsway 3.2s ease-in-out infinite}
@@ -1720,7 +1720,7 @@ function openPlay(){
  if(!clock){let n=0;clock=setInterval(()=>{const k=today();S.secs[k]=(S.secs[k]||0)+1;if(++n%5===0)save()},1000)}
 }
 function closePlay(){
- $('#play').hidden=true;document.body.style.overflow='';stage.classList.remove('neon','echo-bg','beat-bg','chant-bg','party','win','thump');
+ if(session&&session.ro)session.ro.disconnect();$('#play').hidden=true;document.body.style.overflow='';stage.classList.remove('neon','echo-bg','beat-bg','chant-bg','party','win','thump');
  timers.forEach(clearTimeout);timers=[];clearInterval(clock);clock=null;
  if(session&&session.iv)clearInterval(session.iv);
  if(session&&session.rec)try{session.rec.abort()}catch(e){}
@@ -2135,12 +2135,25 @@ function decoEcho(){
 }
 /* Mavis Says: put the stickers only where nothing of the game is (never behind the sentence, text or buttons).
    Sitting stickers try spots along the edges; flying ones use a free horizontal band, or are hidden. */
+/* Everything of the game itself on the stage: text lines plus every box with a background or border
+   (the sentence card's padding counts too). Decor is kept out of all of these. */
+function gameRects(d){
+ const out=[],solid=e=>{const c=getComputedStyle(e);return !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor)||c.backgroundImage!=='none'||parseFloat(c.borderTopWidth)>0||parseFloat(c.borderBottomWidth)>0};
+ const walk=e=>{if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return;if(solid(e))out.push(e.getBoundingClientRect());[...e.children].forEach(walk)};
+ [...stage.children].forEach(e=>{if(e===d||e.classList.contains('pop-fx'))return;walk(e);const r=document.createRange();r.selectNodeContents(e);out.push(...r.getClientRects())});
+ return out.filter(q=>q.width>2&&q.height>2);
+}
+/* re-place the decor whenever the game's own boxes change size (new text, buttons, feedback) */
+function watchDeco(fn){
+ if(session.ro)session.ro.disconnect();if(!window.ResizeObserver)return;
+ const ro=new ResizeObserver(()=>{clearTimeout(session.roT);session.roT=setTimeout(()=>{if(stage.querySelector('.deco'))fn()},90)});
+ [...stage.children].forEach(e=>{if(!e.classList.contains('deco'))ro.observe(e)});ro.observe(stage);session.ro=ro;
+}
 function fitDeco(){
  const d=stage.querySelector('.deco');if(!d)return;
  const S0=stage.getBoundingClientRect(),W=S0.width,H=S0.height,pad=6;
  const busy=[];
- [...stage.children].forEach(e=>{if(e===d||e.classList.contains('pop-fx'))return;const r=document.createRange();r.selectNodeContents(e);
-  [...r.getClientRects()].forEach(q=>{if(q.width>2&&q.height>2)busy.push({x:q.left-S0.left-pad,y:q.top-S0.top-pad,w:q.width+2*pad,h:q.height+2*pad})})});
+ gameRects(d).forEach(q=>busy.push({x:q.left-S0.left-pad,y:q.top-S0.top-pad,w:q.width+2*pad,h:q.height+2*pad}));
  d.querySelectorAll('.leaf').forEach(e=>{const q=e.getBoundingClientRect();busy.push({x:q.left-S0.left,y:q.top-S0.top,w:q.width,h:q.height})});
  const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
  const sz=Math.max(54,Math.min(84,innerWidth*.11)),sh=sz*1.05;
@@ -2178,7 +2191,7 @@ function fitBeat(){
  const d=stage.querySelector('.deco');if(!d)return;
  const S0=stage.getBoundingClientRect(),W=S0.width,H=S0.height,pad=8,busy=[];
  const add=(q,p=0)=>{if(q.width>2&&q.height>2)busy.push({x:q.left-S0.left-p,y:q.top-S0.top-p,w:q.width+2*p,h:q.height+2*p})};
- [...stage.children].forEach(e=>{if(e===d||e.classList.contains('pop-fx'))return;const r=document.createRange();r.selectNodeContents(e);[...r.getClientRects()].forEach(q=>add(q,pad))});
+ gameRects(d).forEach(q=>add(q,pad));
  d.querySelectorAll('.eq,.spk,.dball').forEach(e=>add(e.getBoundingClientRect(),4));
  const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
  /* free bands across the whole width for the flying ones */
@@ -2268,7 +2281,7 @@ function startEcho(w){
     ${SR?'<button class="btn ec-mic" id="ec-mic">🎤 Say it</button>':''}
     <button class="btn${SR?' ghost':''}" id="ec-next">I said it! ▶</button>
    </div><div class="fb" id="fb"></div>`;
-  { const fd=()=>{if(session.echo&&stage.querySelector('.deco'))fitDeco()};later(fd,60);stage.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',fd,{once:true})}); }
+  { const fd=()=>{if(session.echo&&stage.querySelector('.deco'))fitDeco()};later(fd,60);watchDeco(fd);stage.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',fd,{once:true})}); }
   const talk=()=>{const p=$('#ec-p');if(p){p.classList.remove('talk');void p.offsetWidth;p.classList.add('talk')}say(text)};
   $('#ec-listen').onclick=talk;
   $('#ec-next').onclick=next;
@@ -2329,14 +2342,14 @@ function startBeat(w){
   stage.innerHTML=decoBeat()+`<div class="bd-top"><div class="qpic">${pic(t.p)}</div><div><p class="hint">When this picture's word is<br>in the middle box, hit the drum!</p><button class="speak" id="bd-hint">🔊 Listen</button></div></div>
    <div class="bd-lane"><div class="bd-slot" id="bd-prev"></div><div class="bd-slot now" id="bd-now">…</div><div class="bd-slot" id="bd-next"></div></div>
    <button class="bd-pad" id="bd-pad" aria-label="Davula vur">🥁</button><div class="fb" id="fb"></div>`;
-  later(fitBeat,60);
+  later(fitBeat,60);watchDeco(fitBeat);
   $('#bd-hint').onclick=()=>say(t.en);
   const now=$('#bd-now');
   /* short "wrong, try again" note under the drum; it hides itself after a second */
   function oops(m){const f=$('#fb');if(!f||done)return;f.innerHTML=`<span class="bd-oops">${m}</span>`;f.classList.add('show');clearTimeout(session.oo);session.oo=setTimeout(()=>{if(!done&&f.isConnected){f.classList.remove('show')}},1100)}
   function show(){
    if(done)return;
-   if(cur&&cur.en===t.en&&!tapped){mist++;queue=queue.concat(mk());oops('⏰ Missed it! Try again')}
+   if(cur&&cur.en===t.en&&!tapped){mist++;queue=queue.concat(mk());}
    $('#bd-prev').textContent=cur?cur.en:'';
    cur=queue.shift();if(!queue.length)queue=mk();tapped=false;
    now.className='bd-slot now';void now.offsetWidth;now.classList.add('pop');now.textContent=cur.en;
