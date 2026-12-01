@@ -1630,7 +1630,7 @@ function renderMenu(){
  const ps=vqPacks(VOCAB_LEVELS[vbLevel-1]),pd=ps.filter((_,p)=>vqStars(vbLevel,p)>0).length;
  const ST=storyOf(view),sd=Math.min(sbDone(view),ST.length);
  const items=[
-  ['tower','🏔','Word Tower',`Best: ${S.tower.best} m`],
+  ['tower','🏙️','Word Tower',`Best: ${S.tower.best} m`],
   ['quest','🗺️','Word Quest',`Level ${vbLevel} · ${pd}/${ps.length} packs`],
   ['typing',`<span class="mt-car">${MINI_URAS}</span>`,'Word Racer',`Level ${S.typing.level}`],
   ['cup','🏆','Penalty Cup',`${Object.values(S.pcup).filter(x=>x&&x.won).length} / ${NW} cups`],
