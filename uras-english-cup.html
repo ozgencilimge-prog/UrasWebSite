@@ -611,6 +611,7 @@ body::before{background:#0d0420}
 .ch-drum.hit{animation:cuppop .25s ease-out}
 .mtrack .fx.echofx{border-color:#4ade80;box-shadow:0 0 14px rgba(74,222,128,.4)}
 .mtrack .fx.echofx .mnum{border-color:#4ade80;font-size:20px}
+.mtrack .fx.echofx .mnum{overflow:visible}.mtrack .fx.echofx .mn-mv{width:54px;height:auto;display:block;transform:translateY(-4px);filter:drop-shadow(0 2px 0 #0d0420)}
 .mtrack .fx.echofx .st{background:#4ade80;color:#0d0420}
 .mtrack .fx.beatfx{border-color:#ff8c1a;box-shadow:0 0 14px rgba(255,140,26,.4)}
 .mtrack .fx.beatfx .mnum{border-color:#ff8c1a;font-size:20px}
@@ -618,7 +619,7 @@ body::before{background:#0d0420}
 .mtrack .fx.echofx.done .st,.mtrack .fx.beatfx.done .st{background:#4ade80}
 /* Echo Parrot */
 .ec-parrot{text-align:center;line-height:1;display:grid;justify-items:center;gap:2px}
-.ec-parrot .mv-st{width:120px;height:auto;display:block;animation:mvidle 2.4s ease-in-out infinite;transform-origin:50% 90%} /* Maviş sticker (the family's picture) */
+.ec-parrot .mv-st{width:120px;height:auto;display:block;animation:mvidle 2.4s ease-in-out infinite;transform-origin:50% 90%} /* Mavis sticker (the family's picture) */
 @keyframes mvidle{50%{transform:translateY(-4px) rotate(-3deg)}}
 .ec-parrot .ec-name{font-family:var(--display);font-size:20px;color:#ffd23f;text-shadow:0 2px 0 #0d0420,0 0 10px #ff2e88;margin-top:-6px}
 .ec-parrot.talk .mv-st{animation:ecbob .45s ease-in-out 3}
@@ -1492,7 +1493,7 @@ const BADGES=[
  {id:'quest1',name:'Quest Master',tr:'Finish a level in Word Quest',ic:'🗺️',c:['#ffd166','#22d3ee'],prog:()=>[VOCAB_LEVELS.some(L=>vqLevelDone(L.n))?1:0,1]},
  {id:'pking',name:'Penalty King',tr:'Win a Penalty Cup',ic:'🥅',c:['#a3e635','#16a34a'],prog:()=>[Object.values(S.pcup||{}).some(x=>x&&x.won)?1:0,1]},
  {id:'chant',name:'Chant Champion',tr:'Finish 3 Chant Times',ic:'🥁',c:['#ff7ab8','#ffc93c'],prog:()=>[Object.keys(S.chant||{}).length,3]},
- {id:'echo',name:'Maviş Star',tr:'Finish 3 Maviş Says games',ic:'🦜',c:['#4ade80','#22d3ee'],prog:()=>[Object.keys(S.echo||{}).length,3]},
+ {id:'echo',name:'Mavis Star',tr:'Finish 3 Mavis Says games',ic:'🦜',c:['#4ade80','#22d3ee'],prog:()=>[Object.keys(S.echo||{}).length,3]},
  {id:'beat',name:'Beat Master',tr:'Finish 3 Beat Drops',ic:'🎯',c:['#ff8c1a','#ff2e88'],prog:()=>[Object.keys(S.beat||{}).length,3]}
 ];
 let badgeUid=0;
@@ -2086,7 +2087,7 @@ function bonusCard(cls,ic,name,t1,t2,s,act){
 /* Moving backgrounds for the bonus games (decor only: no clicks, behind the game) */
 function decoEcho(){
  /* 3D pictures (same on every phone, all look left): bird and parrot */
- /* real budgie photos (Wikimedia Commons, see credits in birds/CREDITS.txt), made into stickers like Maviş */
+ /* real budgie photos (Wikimedia Commons, see credits in birds/CREDITS.txt), made into stickers like Mavis */
  const birds=['fly1','fly2','fly1','fly2','fly1','fly2'],notes=['♪','♫','♪','♬'];
  return `<div class="deco" aria-hidden="true"><i class="sun"></i><i class="cloud c1">☁️</i><i class="cloud c2">☁️</i>
   ${birds.map((b,k)=>{const rt=Math.random()<.5,d=7+Math.random()*7;
@@ -2114,9 +2115,9 @@ function popFx(box,ems){
 /* ---------- Echo Parrot: 7th (bonus) card of every week ----------
    5 rounds: the sentence of the week + 4 example sentences. The parrot says it, Uras says it back into
    the microphone; the words he says light up green. No microphone (or it does not hear him)? "I said it!" goes on. */
-function echoCard(){return bonusCard('echofx','🦜','Maviş Says','🦜 Listen','🎤 Say it back',S.echo[view]||0,'echo')}
+function echoCard(){return bonusCard('echofx','<img class="mn-mv" src="mavis.webp" alt="" draggable="false">','Mavis Says','🦜 Listen','🎤 Say it back',S.echo[view]||0,'echo')}
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
-/* Maviş: Uras's own blue-and-white budgie, as a cool cartoon star (sunset sunglasses, gold chain) */
+/* Mavis: Uras's own blue-and-white budgie, as a cool cartoon star (sunset sunglasses, gold chain) */
 const MAVIS=(()=>{const K='#132029';
  return `<svg viewBox="0 0 130 150" aria-hidden="true"><defs>
   <linearGradient id="mvG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e88"/><stop offset=".55" stop-color="#ff8c1a"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
@@ -2154,10 +2155,10 @@ function startEcho(w){
  let ri=0,heardOk=0;
  function round(){
   const text=rounds[ri],T=text.split(' ');
-  setProg(ri,rounds.length);$('#play-title').textContent=`Maviş Says · Week ${w} · ${ri+1} / ${rounds.length}`;
+  setProg(ri,rounds.length);$('#play-title').textContent=`Mavis Says · Week ${w} · ${ri+1} / ${rounds.length}`;
   stage.classList.remove('party');
-  stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true"><img class="mv-st" src="mavis.webp" alt="" draggable="false"><span class="ec-name">Maviş</span></div>
-   <p class="hint center">Listen to Maviş, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p>
+  stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true"><img class="mv-st" src="mavis.webp" alt="" draggable="false"><span class="ec-name">Mavis</span></div>
+   <p class="hint center">Listen to Mavis, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p>
    <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w" data-i="${i}">${esc(t)}</span>`).join(' ')}</div>
    <p class="ec-heard" id="ec-heard"></p>
    <div class="row" id="ec-btns">
@@ -2179,7 +2180,7 @@ function startEcho(w){
     for(let r=0;r<ev.results.length;r++){said+=ev.results[r][0].transcript+' ';
      for(let k=0;k<ev.results[r].length;k++)ev.results[r][k].transcript.split(/\s+/).forEach(x=>{const c=clean(x);if(c)words.add(c);if(/^\d+$/.test(x)&&NUMW[+x])words.add(NUMW[+x])})}
     T.forEach((t,i)=>{if(heardWord(clean(t),words)){lit.add(i);const el=stage.querySelector(`.ch-w[data-i="${i}"]`);if(el)el.classList.add('heard')}});
-    const h=$('#ec-heard');if(h)h.textContent=said.trim()?'🐦 Maviş heard: '+said.trim():'';
+    const h=$('#ec-heard');if(h)h.textContent=said.trim()?'🐦 Mavis heard: '+said.trim():'';
    };
    rec.onerror=()=>{};
    rec.onend=()=>{
@@ -2188,7 +2189,7 @@ function startEcho(w){
     const f=$('#fb');
     if(lit.size>=Math.ceil(T.length/2)){
      if(!won){won=true;heardOk++;good();stage.classList.add('party');popFx(stage,['🐦','🐤','🪶','⭐','🐥','🪶'])}
-     $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> Maviş heard you!</span>';f.classList.add('show');
+     $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> Mavis heard you!</span>';f.classList.add('show');
      const n=$('#ec-next');n.classList.remove('ghost');n.textContent=ri+1<rounds.length?'Next ▶':'Finish ▶';
     }else{f.innerHTML='<span>Try again! Say it loud and slow. Press 🔊 to listen again.</span>';f.classList.add('show')}
    };
@@ -2201,7 +2202,7 @@ function startEcho(w){
  function next(){if(session.rec)try{session.rec.abort()}catch(e){}session.rec=null;popFx(stage,['🐦','🪶','🐤']);ri++;ri<rounds.length?round():finish()}
  function finish(){
   const stars=!SR||heardOk>=3?3:heardOk>=1?2:1;
-  bonusEnd(S.echo,w,stars,'Maviş Says complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);stage.insertAdjacentHTML('afterbegin',decoEcho());stage.classList.add('party');
+  bonusEnd(S.echo,w,stars,'Mavis Says complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);stage.insertAdjacentHTML('afterbegin',decoEcho());stage.classList.add('party');
  }
  round();
 }
