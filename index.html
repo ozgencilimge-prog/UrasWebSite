@@ -2274,7 +2274,8 @@ function startEcho(w){
  const heardWord=(c,ws)=>{if(ws.has(c)||(US[c]&&ws.has(US[c])))return true;const m=c.match(/^([a-z]+)'(s|m|re|ll|ve|d|t)$/);
   if(m){const full={s:'is',m:'am',re:'are',ll:'will',ve:'have',d:'would',t:'not'}[m[2]];if(ws.has(m[1])||ws.has(m[1].replace(/n$/,'')))return true}
   return ws.has(c.replace(/'/g,''))};
- const rounds=[Wk.chunk].concat(sample(Wk.words.filter(x=>x.ex),4).map(x=>x.ex));
+ /* starts with an example sentence and ends with the sentence of the week (Chant Time starts with that one) */
+ const rounds=sample(Wk.words.filter(x=>x.ex&&x.ex!==Wk.chunk),4).map(x=>x.ex).concat([Wk.chunk]);
  let ri=0,heardOk=0;
  function round(){
   const text=rounds[ri],T=text.split(' ');
