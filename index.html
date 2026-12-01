@@ -1752,10 +1752,12 @@ const GAMES={
  race(ctx,done){
   /* only letters are tiles; a hyphen or space (T-shirt, stand up) is shown already in place */
   const isLt=c=>/\p{L}/u.test(c);
-  const list=fillTo(ctx.words,4);const total=list.reduce((s,w)=>s+w.en.split('').filter(isLt).length,0);let got=0,i=0;
+  /* 10 words from the whole week in a new random order each time, all with faint hint letters */
+  const RN=10,list=fillTo(ctx.all,RN);for(let k=1;k<RN;k++)if(list[k]===list[k-1]){const j=(k+1)%RN;[list[k],list[j]]=[list[j],list[k]]}
+  const total=list.reduce((s,w)=>s+w.en.split('').filter(isLt).length,0);let got=0,i=0;
   const pos=()=>`calc(${(got/total)*100}% - ${(got/total)*96}px)`;
   function round(){
-   setProg(i,4);const t=list[i];const L=t.en.split('');let p=0;const ghost=i<ctx.lv.ghost;
+   setProg(i,RN);const t=list[i];const L=t.en.split('');let p=0;const ghost=true;
    const skipP=()=>{while(p<L.length&&!isLt(L[p]))p++};skipP();
    const tiles=shuffle(L.filter(isLt));
    stage.innerHTML=`<div class="road"><div class="tw-snow"></div><div class="lane"></div><div class="finish"></div><div class="racer" id="racer" style="left:${pos()}">${carSVG('#ef4444',10)}</div></div>
@@ -1768,7 +1770,7 @@ const GAMES={
     if(c===L[p]){
      const s=stage.querySelector(`.slot[data-k="${p}"]`);s.textContent=c;s.classList.add('filled');b.disabled=true;p++;skipP();got++;tick();
      $('#racer').style.left=pos();
-     if(p===L.length){good();say(t.en);showFb(t,ctx.lv);later(()=>{i++;i<4?round():done()},1600)}
+     if(p===L.length){good();say(t.en);showFb(t,ctx.lv);later(()=>{i++;i<RN?round():done()},1600)}
     }else{b.classList.add('no');bad();miss(t);later(()=>b.classList.remove('no'),450)}
    });
    const myI=i;
