@@ -571,7 +571,7 @@ body::before{background:#0d0420}
 .mtile .mt-car .uras-car{width:64px;height:auto;display:block}
 .uras-car{width:100%;height:auto;display:block}
 .rival-car{position:relative;display:block}
-.rival-car b{position:absolute;left:45.3%;top:62.4%;transform:translate(-50%,-50%);width:19.5%;height:40%;border-radius:50%;background:#fff;border:2px solid #132029;display:grid;place-items:center;font-family:var(--display);font-weight:400;font-size:15px;color:#132029;line-height:1}
+.rival-car b{position:absolute;left:45.5%;top:57%;transform:translate(-50%,-50%);width:17%;height:26%;border-radius:50%;background:#fff;border:2px solid #132029;display:grid;place-items:center;font-family:var(--display);font-weight:400;font-size:15px;color:#132029;line-height:1}
 .mt-ic{font-size:38px;line-height:1.1}
 .mtile b{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.1}
 .mtile small{color:#d8c8f0;font-weight:800;font-size:12.5px}
@@ -831,6 +831,7 @@ body::before{background:#0d0420}
 .slotcar{background:var(--paper-2);border-radius:14px;border:3px solid var(--ink);padding:8px;text-align:center;display:grid;gap:2px}
 .slotcar svg{width:100%;height:auto}
 .slotcar.lock{opacity:.5;border-style:dashed}
+.slotcar:not(.lock){background:#1c0f3a;border-color:#22d3ee;color:#fff}
 .slotcar b{font-weight:900;font-size:13px}
 .cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .cup{border:3px solid var(--ink);border-radius:14px;padding:8px;text-align:center;font-weight:900;background:var(--paper-2);font-size:13px}
@@ -1248,24 +1249,24 @@ function trOf(en){const k=String(en).toLowerCase();for(const x of WEEKS)for(cons
 function findWord(en){for(const x of WEEKS)for(const w of x.words)if(w.en===en)return w;
  for(const w of VOCAB_ALL.concat(TOWER_EXTRA))if(w.p&&w.en.toLowerCase()===en)return w;return null}
 
-function carSVG(c,num,v){v=v||0;const body=v%5,t=Math.floor(v/20)%3,K='#132029',G='#cfe8ff';
- const B=[
-  {p:'M6 46 L8 38 Q10 34 20 33 L44 30 Q56 18 70 17 L84 17 Q96 18 104 28 L114 31 Q120 33 120 40 L120 46 Q120 50 116 50 L10 50 Q6 50 6 46Z',w:['M52 30 Q61 21 70 20 L76 20 L76 30Z','M80 20 L84 20 Q92 21 98 29 L80 30Z'],x:`<path d="M66 37 L84 35 L82 42 L68 43Z" fill="${K}" opacity=".55"/>`,r:10,f:1},
-  {p:'M6 46 L6 36 Q6 32 12 32 L36 31 L46 18 Q48 15 54 15 L80 15 Q85 15 88 19 L96 30 L114 31 Q120 31 120 37 L120 46 Q120 50 116 50 L10 50 Q6 50 6 46Z',w:['M50 19 L44 30 L66 30 L66 19Z','M70 19 L70 30 L92 30 L86 20 Q85 19 83 19Z'],x:`<rect x="14" y="27" width="14" height="5" rx="1.5" fill="${K}"/>`,r:10,f:1},
-  {p:'M6 46 L8 37 Q10 32 22 31 L104 30 Q118 31 120 38 L120 46 Q120 50 116 50 L10 50 Q6 50 6 46Z',w:['M86 31 L80 18 L83 18 L92 31Z'],x:`<rect x="50" y="23" width="10" height="9" rx="3" fill="${K}"/><rect x="64" y="23" width="10" height="9" rx="3" fill="${K}"/><path d="M42 31 Q46 20 56 20" stroke="${K}" stroke-width="3" fill="none"/>`,r:10},
-  {p:'M8 46 L8 28 Q8 24 14 24 L28 23 L36 9 Q38 7 42 7 L98 7 Q104 7 106 12 L112 24 Q118 25 118 32 L118 46 Q118 50 114 50 L12 50 Q8 50 8 46Z',w:['M40 11 L34 23 L62 23 L62 11Z','M66 11 L66 23 L94 23 L94 11Z','M98 11 L98 23 L108 23 L103 12Z'],x:`<rect x="40" y="2" width="56" height="4" rx="2" fill="${K}"/>`,r:12},
-  {p:'M6 44 Q6 34 18 32 L34 30 Q44 14 62 13 Q82 12 92 26 L108 29 Q120 31 120 42 L120 46 Q120 50 116 50 L10 50 Q6 50 6 46Z',w:['M42 29 Q50 17 60 16 L62 29Z','M66 16 Q80 16 88 28 L66 29Z'],x:`<rect x="8" y="44" width="112" height="3" rx="1.5" fill="#e5e7eb" stroke="${K}" stroke-width="1"/>`,r:10,f:1}
- ][body];
- const rim=t>=2?'#ffc93c':'#c9d1d9',wy=50;
- let s='<svg viewBox="0 0 124 64" aria-hidden="true">';
- if(t>=2)s+='<ellipse cx="62" cy="57" rx="54" ry="5" fill="#22d3ee" opacity=".55"/><rect x="9" y="24" width="4" height="9" fill="'+K+'"/><rect x="2" y="20" width="20" height="5" rx="2" fill="'+c+'" stroke="'+K+'" stroke-width="2.5"/>';
- const g0=B.f?'<g transform="matrix(-1 0 0 1 126 0)">':'<g>';
- s+=g0+`<path d="${B.p}" fill="${c}" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/></g>`;
- if(t>=1)s+=`<path d="M10 41 L118 41" stroke="#fff" stroke-width="4" opacity=".9"/><path d="M10 45 L118 45" stroke="${K}" stroke-width="1.5" opacity=".5"/>`;
- s+=g0+B.w.map(d=>`<path d="${d}" fill="${G}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`).join('')+B.x+'</g>';
- if(num)s+=`<circle cx="56" cy="40" r="7.5" fill="#fff" stroke="${K}" stroke-width="2"/><text x="56" y="43.6" text-anchor="middle" font-size="${num>9?8:10}" font-family="Arial,sans-serif" font-weight="700" fill="${K}">${num}</text>`;
- s+=`<rect x="112" y="34" width="8" height="5" rx="2" fill="#ffe27a" stroke="${K}" stroke-width="1"/><rect x="6" y="36" width="5" height="5" rx="1.5" fill="#ef4444"/>`;
- [30,94].forEach(x=>{s+=`<circle cx="${x}" cy="${wy}" r="${B.r}" fill="${K}"/><circle cx="${x}" cy="${wy}" r="${B.r*.45}" fill="${rim}"/><circle cx="${x}" cy="${wy}" r="1.6" fill="${K}"/>`});
+/* Cars: the family's mini car pictures (cars/*.webp, background removed). A colour picks the closest car;
+   brown and grey are made from the orange and white car. num = a small number badge on the door. */
+const CAR_PICS=[['red',230,57,70],['orange',255,140,26],['yellow',255,210,63],['lime',163,230,53],['green',42,157,75],['teal',20,184,166],['sky',56,189,248],['blue',47,111,237],['purple',142,68,173],['pink',255,70,150],['white',244,244,244],['black',31,35,41]];
+function carPick(c){
+ c=String(c||'').toLowerCase();
+ if(c==='#c7d1cb')return ['white','grayscale(1) brightness(.95) opacity(.4)']; /* locked car in the garage */
+ const h=c.replace('#',''),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+ if([r,g,b].some(isNaN))return ['red',''];
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+ if(mx-mn<30&&mx>90&&mx<215)return ['white','grayscale(1) brightness(.78) contrast(1.1)']; /* grey / silver */
+ if(r>110&&r<170&&g>60&&g<110&&b<70)return ['orange','brightness(.55) saturate(.85) hue-rotate(-6deg)']; /* brown */
+ let best=CAR_PICS[0],bd=1e9;CAR_PICS.forEach(q=>{const d=(q[1]-r)**2+(q[2]-g)**2+(q[3]-b)**2;if(d<bd){bd=d;best=q}});
+ return [best[0],''];
+}
+function carSVG(c,num,v){
+ const [n,f]=carPick(c);
+ let s=`<svg viewBox="0 0 400 263" aria-hidden="true"><image href="cars/${n}.webp" x="0" y="0" width="400" height="263"${f?` style="filter:${f}"`:''}/>`;
+ if(num)s+=`<circle cx="182" cy="150" r="30" fill="#fff" stroke="#132029" stroke-width="5"/><text x="182" y="162" text-anchor="middle" font-size="${num>9?30:36}" font-family="Arial,sans-serif" font-weight="900" fill="#132029">${num}</text>`;
  return s+'</svg>';
 }
 /* Uras's own car: a small red city car with a black roof, black racing stripes and URAS on the side */
@@ -1294,7 +1295,7 @@ function miniCar(c,label,st,plain){ /* plain: one colour only (colour words), no
 /* Uras's own race car: the picture the family made (background removed), used wherever Uras drives */
 const MINI_URAS='<img class="uras-car" src="uras-car.webp" alt="" draggable="false">';
 /* Rival: the same car in another colour, with its own number over the URAS badge */
-const rivalCar=(hue,num)=>`<span class="rival-car"><img class="uras-car" src="uras-car.webp" alt="" draggable="false" style="filter:hue-rotate(${hue}deg) saturate(1.1)"><b>${num}</b></span>`;
+const rivalCar=(name,num)=>`<span class="rival-car"><img class="uras-car" src="cars/${name}.webp" alt="" draggable="false"><b>${num}</b></span>`;
 function dpadSVG(dir){
  const arm={up:[38,4,24,36],down:[38,60,24,36],left:[4,38,36,24],right:[60,38,36,24]};
  const tri={up:'50,10 42,25 58,25',down:'50,90 42,75 58,75',left:'10,50 25,42 25,58',right:'90,50 75,42 75,58'};
@@ -1360,7 +1361,7 @@ const JUMP_SVG='<svg viewBox="0 0 100 110" aria-hidden="true"><ellipse class="js
  +'<circle cx="45.5" cy="22" r="1.8" fill="#1f2329"/><circle cx="54.5" cy="22" r="1.8" fill="#1f2329"/><path d="M45 27 q5 5 10 0" fill="none" stroke="#1f2329" stroke-width="2" stroke-linecap="round"/>'
  +'</g></svg>';
 function pic(p){
- if(p.car)return `<span class="pic">${miniCar(p.car,'',null,true)}</span>`; /* colour words: a little mini car in that colour */
+ if(p.car)return `<span class="pic">${carSVG(p.car)}</span>`; /* colour words: the mini car in that colour */
  if(p.dpad)return `<span class="pic">${dpadSVG(p.dpad)}</span>`;
  if(p.jump)return `<span class="pic jumpy">${JUMP_SVG}</span>`;
  if(p.count)return `<span class="pic count" data-n="${p.count}">${countSVG(p.count)}</span>`;
@@ -2284,7 +2285,7 @@ function renderTypingCard(){
 function startTyping(){
  session={typing:true};openPlay();stage.classList.add('neon');$('#play-title').textContent='Word Racer';
  let level=S.typing.level,list,wi,pos,letters,totalL,doneL,rp=0,racing=false,combo=0,lastHit=0;
- const RIVALS=[210,240,280,120,170]; /* rival car colours (hue turns of Uras's red car): blue, navy, purple, green, teal */let rivalC=RIVALS[0];
+ const RIVALS=['blue','green','purple','teal','sky','lime','orange','pink','yellow']; /* rival = one of the family's mini cars */let rivalC=RIVALS[0];
  const typable=c=>/[a-z ]/i.test(c);
  const skip=()=>{while(pos<letters.length&&!typable(letters[pos]))pos++};
  const carPos=()=>{const p=totalL?doneL/totalL:0;return `calc(${p*100}% - ${p*96}px)`};
