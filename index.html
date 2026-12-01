@@ -576,6 +576,33 @@ body::before{background:#0d0420}
 .ch-line.all .ch-w{color:#15803d}
 .ch-drum{font-size:56px;text-align:center;line-height:1}
 .ch-drum.hit{animation:cuppop .25s ease-out}
+.mtrack .fx.echofx{border-color:#4ade80;box-shadow:0 0 14px rgba(74,222,128,.4)}
+.mtrack .fx.echofx .mnum{border-color:#4ade80;font-size:20px}
+.mtrack .fx.echofx .st{background:#4ade80;color:#0d0420}
+.mtrack .fx.beatfx{border-color:#ff8c1a;box-shadow:0 0 14px rgba(255,140,26,.4)}
+.mtrack .fx.beatfx .mnum{border-color:#ff8c1a;font-size:20px}
+.mtrack .fx.beatfx .st{background:#ff8c1a;color:#0d0420}
+.mtrack .fx.echofx.done .st,.mtrack .fx.beatfx.done .st{background:#4ade80}
+/* Echo Parrot */
+.ec-parrot{font-size:64px;text-align:center;line-height:1}
+.ec-parrot.talk{animation:ecbob .5s ease-in-out 3}
+@keyframes ecbob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.ch-w.heard{background:#bbf7d0;color:#15803d}
+.ec-mic{font-size:22px;padding:14px 26px}
+.ec-mic.on{background:#ff2e88;animation:ecpulse 1s infinite}
+@keyframes ecpulse{50%{box-shadow:0 0 0 10px rgba(255,46,136,.25)}}
+.ec-heard{text-align:center;color:#e9d5ff;font-size:15px;min-height:20px}
+/* Beat Drop */
+.bd-top{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.bd-lane{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;align-items:center;margin:8px 0}
+.bd-slot{font-family:var(--display);text-align:center;border-radius:16px;padding:10px 6px;min-height:64px;display:grid;place-items:center;background:#1c0f3a;color:#a99bc7;font-size:clamp(18px,4vw,24px);border:2px dashed #6b5b8a;overflow-wrap:anywhere}
+.bd-slot.now{background:#fffdf5;color:#132029;border:4px solid #ffc93c;font-size:clamp(26px,6vw,40px);box-shadow:0 0 20px rgba(255,201,60,.6)}
+.bd-slot.now.pop{animation:cuppop .25s ease-out}
+.bd-slot.now.hit{background:#bbf7d0;border-color:#4ade80}
+.bd-slot.now.wrong{background:#fecdd3;border-color:#ff2e88}
+.bd-pad{display:block;margin:6px auto 0;width:150px;height:150px;border-radius:50%;font-size:70px;line-height:1;background:radial-gradient(circle at 40% 35%,#ff7ab8,#ff2e88 60%,#9d174d);border:5px solid #0d0420;box-shadow:0 6px 0 #0d0420,0 0 24px rgba(255,46,136,.6);cursor:pointer;touch-action:manipulation}
+.bd-pad:active{transform:translateY(4px);box-shadow:0 2px 0 #0d0420}
+@media (max-width:520px){.bd-pad{width:120px;height:120px;font-size:56px}}
 /* Penalty Cup */
 .mtrack .fx.cupfx{border-color:#ffc93c}
 .mtrack .fx.cupfx .mnum{border-color:#ffc93c;font-size:20px}
@@ -925,7 +952,7 @@ const LEVELS=[
  {n:3,name:'Championship',sub:'Grade 2 topics',opts:4,rounds:6,ghost:0,pairs:6,prompt:'sentence',hint:'Cümleyi dinle, içindeki kelimenin resmine dokun'}
 ];
 /* Uras's classmates in 2/A: first names only (parent's choice), used as friends in sentences and as Penalty Cup rivals */
-const FRIENDS=['Pars','Deniz','Kuzey','Beyazıt','Defne','Yiğit','Asel','Mirel','Kaan','Dora','Zeynep','Oğuz','Aras','Ali','Elisa','Eslem','Güner'];
+const FRIENDS=['Pars','Deniz','Kuzey','Beyazıt','Defne','Yiğit','Asel','Mirel','Kaan','Dora','Zeynep','Oğuz','Aras','Ali','Elisa','Eslem','Ayaz'];
 const W=(en,tr,p,ex)=>({en,tr,p:typeof p==='string'?{e:p}:p,ex});
 const WEEKS=[
  {n:1,lv:1,tr:'Merhaba!',en:'Hello!',src:'1. sınıf: Hello! · 2. sınıf: School Life',chunk:"Hello! I'm Uras. What's your name?",chunkTr:'Merhaba! Ben Uras. Senin adın ne?',noFind:true,words:[
@@ -1024,6 +1051,8 @@ if(!S.plan2){const mv=o=>{const n={};Object.keys(o||{}).forEach(k=>{const m=k.ma
 if(!S.plan3){const mv=o=>{const n={};Object.keys(o||{}).forEach(k=>{const m=k.match(/^w(\d+)d(\d+)(.*)$/);if(!m){n[k]=o[k];return}const d=+m[2];n[`w${m[1]}d${d>=3?d+1:d}${m[3]}`]=o[k]});return n};S.done=mv(S.done);S.dayDone=mv(S.dayDone);S.plan3=1}
 if(!S.pcup)S.pcup={}; /* Penalty Cup per week: {won, best:"3–1"} */
 if(!S.chant)S.chant={}; /* Chant Time per week: best stars */
+if(!S.echo)S.echo={}; /* Echo Parrot per week: best stars */
+if(!S.beat)S.beat={}; /* Beat Drop per week: best stars */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
 function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const today=()=>fmt(new Date());
@@ -1295,7 +1324,9 @@ const BADGES=[
  {id:'words50',name:'Word Detective',tr:'Open 50 cards in Word Quest',ic:'🔍',c:['#a3e635','#2f6fed'],prog:()=>[Object.keys(S.vbSeen).length,50]},
  {id:'quest1',name:'Quest Master',tr:'Finish a level in Word Quest',ic:'🗺️',c:['#ffd166','#22d3ee'],prog:()=>[VOCAB_LEVELS.some(L=>vqLevelDone(L.n))?1:0,1]},
  {id:'pking',name:'Penalty King',tr:'Win a Penalty Cup',ic:'🥅',c:['#a3e635','#16a34a'],prog:()=>[Object.values(S.pcup||{}).some(x=>x&&x.won)?1:0,1]},
- {id:'chant',name:'Chant Champion',tr:'Finish 3 Chant Times',ic:'🥁',c:['#ff7ab8','#ffc93c'],prog:()=>[Object.keys(S.chant||{}).length,3]}
+ {id:'chant',name:'Chant Champion',tr:'Finish 3 Chant Times',ic:'🥁',c:['#ff7ab8','#ffc93c'],prog:()=>[Object.keys(S.chant||{}).length,3]},
+ {id:'echo',name:'Echo Star',tr:'Finish 3 Echo Parrots',ic:'🦜',c:['#4ade80','#22d3ee'],prog:()=>[Object.keys(S.echo||{}).length,3]},
+ {id:'beat',name:'Beat Master',tr:'Finish 3 Beat Drops',ic:'🎯',c:['#ff8c1a','#ff2e88'],prog:()=>[Object.keys(S.beat||{}).length,3]}
 ];
 let badgeUid=0;
 function badgeSVG(b,on){
@@ -1413,7 +1444,7 @@ function renderHome(){
   const cls=done?'done':cur?'cur':open?'open':'lock';
   const st=done?'Completed ✓':cur?'Up next':open?'Open':(d===nd?'Tomorrow':'Locked');
   const btn=done?`<button class="btn small ghost" data-act="replay" data-d="${d}">Replay</button>`:(cur||open)?`<button class="btn small${open?' ghost':''}" data-act="playday" data-d="${d}">Play</button>`:`<span aria-hidden="true" style="font-size:24px">🔒</span>`;
-  return `<div class="fx ${cls}${d===FIN?' boss':''}"><span class="mnum" aria-hidden="true">${d===FIN?'★':d+1}</span><h3>${d===FIN?'Final Mission':'Mission '+(d+1)}</h3><div class="ti">${day.map(s=>`<span>${TASKS[s.t].ic} ${TASKS[s.t].name}</span>`).join('')}</div><span class="st">${st}</span>${btn}</div>`}).join('')+chantCard();
+  return `<div class="fx ${cls}${d===FIN?' boss':''}"><span class="mnum" aria-hidden="true">${d===FIN?'★':d+1}</span><h3>${d===FIN?'Final Mission':'Mission '+(d+1)}</h3><div class="ti">${day.map(s=>`<span>${TASKS[s.t].ic} ${TASKS[s.t].name}</span>`).join('')}</div><span class="st">${st}</span>${btn}</div>`}).join('')+chantCard()+echoCard()+beatCard();
 
  $('#wall').innerHTML=Wk.words.map((w,i)=>`<button class="wcard" data-say="${i}">${pic(w.p)}<b>${esc(w.en)}</b><small>${esc(w.tr)}</small>${lv.n>=2?`<em>${esc(w.ex)}</em>`:''}</button>`).join('');
 }
@@ -1461,6 +1492,8 @@ document.addEventListener('click',e=>{
  else if(a==='cup')startCup(view);
  else if(a==='cupplay')startCup(cupWeek||view);
  else if(a==='chant')startChant(view);
+ else if(a==='echo')startEcho(view);
+ else if(a==='beat')startBeat(view);
  else if(b.dataset.cupw){cupWeek=+b.dataset.cupw;renderCupCard();tick()}
  else if(b.dataset.ttlv){S.typing.level=+b.dataset.ttlv;save();renderTypingCard();tick()}
  else if(a==='tower')startTower();
@@ -1488,6 +1521,7 @@ function closePlay(){
  $('#play').hidden=true;document.body.style.overflow='';stage.classList.remove('neon');
  timers.forEach(clearTimeout);timers=[];clearInterval(clock);clock=null;
  if(session&&session.iv)clearInterval(session.iv);
+ if(session&&session.rec)try{session.rec.abort()}catch(e){}
  try{speechSynthesis.cancel()}catch(e){}
  session=null;typingKey=null;save();renderHome();
 }
@@ -1731,7 +1765,10 @@ function cupCard(){
 function startCup(w){
  const Wk=WEEKS[w-1],words=Wk.words;
  session={cup:true};openPlay();stage.classList.add('neon');
- const RV=FRIENDS[Math.floor(Math.random()*FRIENDS.length)],RVU=RV.toLocaleUpperCase('tr-TR');
+ /* Rival: a shuffled deck of friends, so every friend comes once before anyone comes again (never twice in a row) */
+ if(Array.isArray(S.rvDeck))S.rvDeck=S.rvDeck.filter(n=>FRIENDS.includes(n));
+ if(!Array.isArray(S.rvDeck)||!S.rvDeck.length){let d=shuffle(FRIENDS);if(d[0]===S.rvLast)d.push(d.shift());S.rvDeck=d}
+ const RV=S.rvDeck.shift(),RVU=RV.toLocaleUpperCase('tr-TR');S.rvLast=RV;save();
  let me=0,rival=0,turn=0,ki=0,si=0;const mk=[],rk=[];
  const kicks=fillTo(words,8),saves=fillTo(words,8);
  const boardInner=()=>`<div class="pc-board"><span class="pc-team">URAS</span><b>${me}</b><span class="pc-dash">–</span><b>${rival}</b><span class="pc-team">${esc(RVU)}</span></div>
@@ -1861,6 +1898,132 @@ function startChant(w){
  round();
 }
 
+/* Shared end screen and home card for the bonus games (Chant Time style) */
+function bonusEnd(store,w,stars,title,again,msg){
+ const first=!store[w];if(stars>(store[w]||0))store[w]=stars;save();
+ const pts=first?20:5;addPoints(pts);setProg(1,1);
+ stage.innerHTML=`<div class="res"><div class="fw-space"></div><h2>${title}</h2><p class="vq-stars" aria-label="${stars} / 3"><span class="on">${'★'.repeat(stars)}</span><span class="off">${'★'.repeat(3-stars)}</span></p><p>+${pts} points</p>
+  <div class="row"><button class="btn" id="bn-replay">Play again</button><button class="btn ghost" id="bn-back">Back to week</button></div></div>`;
+ celebrate(msg);
+ $('#bn-replay').onclick=()=>again(w);$('#bn-back').onclick=closePlay;
+}
+function bonusCard(cls,ic,name,t1,t2,s,act){
+ return `<div class="fx ${cls} ${s?'done':'open'}"><span class="mnum" aria-hidden="true">${ic}</span><h3>${name}</h3><div class="ti"><span>${t1}</span><span>${t2}</span></div><span class="st">${s?'Completed ✓ '+'★'.repeat(s):'Bonus'}</span><button class="btn small${s?' ghost':''}" data-act="${act}">${s?'Replay':'Play'}</button></div>`;
+}
+
+/* ---------- Echo Parrot: 7th (bonus) card of every week ----------
+   5 rounds: the sentence of the week + 4 example sentences. The parrot says it, Uras says it back into
+   the microphone; the words he says light up green. No microphone (or it does not hear him)? "I said it!" goes on. */
+function echoCard(){return bonusCard('echofx','🦜','Echo Parrot','🦜 Listen','🎤 Say it back',S.echo[view]||0,'echo')}
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+function startEcho(w){
+ const Wk=WEEKS[w-1];session={echo:true};openPlay();stage.classList.add('neon');
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const clean=t=>t.toLowerCase().replace(/[^a-z']/g,'');
+ const rounds=[Wk.chunk].concat(sample(Wk.words.filter(x=>x.ex),4).map(x=>x.ex));
+ let ri=0,heardOk=0;
+ function round(){
+  const text=rounds[ri],T=text.split(' ');
+  setProg(ri,rounds.length);$('#play-title').textContent=`Echo Parrot · Week ${w} · ${ri+1} / ${rounds.length}`;
+  stage.innerHTML=`<div class="ec-parrot" id="ec-p" aria-hidden="true">🦜</div>
+   <p class="hint center">Papağanı dinle, sonra ${SR?'🎤 düğmesine bas ve ':''}cümleyi yüksek sesle söyle!</p>
+   <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w" data-i="${i}">${esc(t)}</span>`).join(' ')}</div>
+   <p class="ec-heard" id="ec-heard"></p>
+   <div class="row" id="ec-btns">
+    <button class="speak" id="ec-listen">🔊 Listen</button>
+    ${SR?'<button class="btn ec-mic" id="ec-mic">🎤 Say it</button>':''}
+    <button class="btn${SR?' ghost':''}" id="ec-next">I said it! ▶</button>
+   </div><div class="fb" id="fb"></div>`;
+  const talk=()=>{const p=$('#ec-p');if(p){p.classList.remove('talk');void p.offsetWidth;p.classList.add('talk')}say(text)};
+  $('#ec-listen').onclick=talk;
+  $('#ec-next').onclick=next;
+  let won=false;
+  if(SR)$('#ec-mic').onclick=()=>{
+   const mic=$('#ec-mic');if(session.rec){try{session.rec.stop()}catch(e){}return}
+   try{speechSynthesis.cancel()}catch(e){}
+   const rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=3;session.rec=rec;
+   const lit=new Set();
+   rec.onresult=ev=>{
+    const words=new Set();let said='';
+    for(let r=0;r<ev.results.length;r++){said+=ev.results[r][0].transcript+' ';
+     for(let k=0;k<ev.results[r].length;k++)ev.results[r][k].transcript.split(/\s+/).forEach(x=>{const c=clean(x);if(c)words.add(c);if(/^\d+$/.test(x)&&NUMW[+x])words.add(NUMW[+x])})}
+    T.forEach((t,i)=>{if(words.has(clean(t))){lit.add(i);const el=stage.querySelector(`.ch-w[data-i="${i}"]`);if(el)el.classList.add('heard')}});
+    const h=$('#ec-heard');if(h)h.textContent=said.trim()?'🦜 heard: '+said.trim():'';
+   };
+   rec.onerror=()=>{};
+   rec.onend=()=>{
+    if(session&&session.rec===rec)session.rec=null;
+    const m=$('#ec-mic');if(!m)return;m.classList.remove('on');m.textContent='🎤 Try again';
+    const f=$('#fb');
+    if(lit.size>=Math.ceil(T.length/2)){
+     if(!won){won=true;heardOk++;good()}
+     $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> Papağan seni duydu!</span>';f.classList.add('show');
+     const n=$('#ec-next');n.classList.remove('ghost');n.textContent=ri+1<rounds.length?'Next ▶':'Finish ▶';
+    }else{f.innerHTML='<span>Bir daha dene! Yüksek ve yavaş söyle. 🔊 ile tekrar dinleyebilirsin.</span>';f.classList.add('show')}
+   };
+   mic.classList.add('on');mic.textContent='🎤 Listening…';
+   try{rec.start()}catch(e){session.rec=null;mic.classList.remove('on');mic.textContent='🎤 Say it'}
+   later(()=>{if(session&&session.rec===rec)try{rec.stop()}catch(e){}},8000);
+  };
+  later(talk,300);
+ }
+ function next(){if(session.rec)try{session.rec.abort()}catch(e){}session.rec=null;ri++;ri<rounds.length?round():finish()}
+ function finish(){
+  const stars=!SR||heardOk>=3?3:heardOk>=1?2:1;
+  bonusEnd(S.echo,w,stars,'Echo Parrot complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);
+ }
+ round();
+}
+
+/* ---------- Beat Drop: 8th (bonus) card of every week ----------
+   8 rounds. A picture is shown; on the drum beat, words slide through the middle box one by one.
+   When the word of the picture is in the middle box, hit the drum (tap, or Space key). Missed? It comes back. */
+function beatCard(){return bonusCard('beatfx','🎯','Beat Drop','🖼️ See the picture','🥁 Hit on the word',S.beat[view]||0,'beat')}
+function startBeat(w){
+ const Wk=WEEKS[w-1];session={beat:true};openPlay();stage.classList.add('neon');
+ const BEAT=1100,ROUNDS=Math.min(8,Wk.words.length);
+ const targets=sample(Wk.words,ROUNDS);
+ let ri=0,mist=0;
+ function round(){
+  timers.forEach(clearTimeout);timers=[];
+  const t=targets[ri],others=Wk.words.filter(x=>x.en!==t.en);
+  const mk=()=>{const q=sample(others,1+Math.floor(Math.random()*3));q.push(t);return q};
+  let queue=mk(),cur=null,tapped=false,done=false;
+  setProg(ri,ROUNDS);$('#play-title').textContent=`Beat Drop · Week ${w} · ${ri+1} / ${ROUNDS}`;
+  stage.innerHTML=`<div class="bd-top"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Bu resmin kelimesi ortadaki<br>kutuya gelince davula vur!</p><button class="speak" id="bd-hint">🔊 Listen</button></div></div>
+   <div class="bd-lane"><div class="bd-slot" id="bd-prev"></div><div class="bd-slot now" id="bd-now">…</div><div class="bd-slot" id="bd-next"></div></div>
+   <button class="bd-pad" id="bd-pad" aria-label="Davula vur">🥁</button><div class="fb" id="fb"></div>`;
+  $('#bd-hint').onclick=()=>say(t.en);
+  const now=$('#bd-now');
+  function show(){
+   if(done)return;
+   if(cur&&cur.en===t.en&&!tapped){mist++;const f=$('#fb');f.innerHTML='<span>Kaçtı! Tekrar gelecek, hazır ol! 👀</span>';f.classList.add('show');queue=queue.concat(mk())}
+   $('#bd-prev').textContent=cur?cur.en:'';
+   cur=queue.shift();if(!queue.length)queue=mk();tapped=false;
+   now.className='bd-slot now';void now.offsetWidth;now.classList.add('pop');now.textContent=cur.en;
+   $('#bd-next').textContent=queue[0].en;
+   tone(110,.14,'sine',.35);tone(220,.05,'triangle',.08);
+   later(show,BEAT);
+  }
+  function hit(){
+   if(done||!cur||tapped)return;tapped=true;
+   if(cur.en===t.en){
+    done=true;now.classList.add('hit');good();say(t.en);showFb(t);
+    later(()=>{ri++;ri<ROUNDS?round():finish()},1600);
+   }else{now.classList.add('wrong');bad();mist++}
+  }
+  $('#bd-pad').onclick=hit;
+  typingKey=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hit()}};
+  say(t.en);later(show,1400);
+ }
+ function finish(){
+  typingKey=null;
+  const stars=mist===0?3:mist<=4?2:1;
+  bonusEnd(S.beat,w,stars,'Beat Drop complete!',startBeat,['Great rhythm, Uras!','Harika ritim Uras!']);
+ }
+ round();
+}
+
 /* ---------- Typing Turbo (keyboard game) ---------- */
 const TYPE_POOLS=[
  ['cat','dog','red','car','bus','one','two','six','ten','yes','hat','arm','leg','egg','run'],
@@ -1968,7 +2131,7 @@ function renderWordBank(){
    return `<button class="vq-pack${st?' done':''}${isCur?' cur':''}" data-vqp="${p}" ${op?'':'disabled'} aria-label="Pack ${p+1}"><span class="vq-ic">${op?(pk[0].p&&pk[0].p.e?pk[0].p.e:'🔤'):'🔒'}</span><b>${p+1}</b><small>${st?vqStarStr(st):op?(isCur?'Play ▶':'Open'):'Locked'}</small></button>`}).join('')}</div>`;
 }
 function startPack(n,p){
- const L=VOCAB_LEVELS[n-1],pack=vqPacks(L)[p];
+ const L=VOCAB_LEVELS[n-1],pack=shuffle(vqPacks(L)[p]); /* same words in the pack, new order every time */
  session={vq:true};openPlay();stage.classList.add('neon');
  let i=0,mist=0,qs,qi;
  const title=()=>`Word Quest · Level ${n} · Pack ${p+1}`;
