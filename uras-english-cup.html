@@ -2096,15 +2096,44 @@ function decoEcho(){
  /* Mavis stickers (cut from the family's sticker sheet, mavis/m1..m12): two flying poses cross the sky,
     six of the others sit around the edges, a new random set every round */
  const fly=['m1','m5','m1','m5'],notes=['♪','♫','♪','♬'];
- const sitters=sample(['m2','m3','m4','m6','m7','m8','m9','m10','m11','m12'],6);
- const spots=['left:1%;top:3%','right:1%;top:3%','left:0;top:55%','right:0;top:60%','left:13%;bottom:2px','right:14%;bottom:2px']; /* kept clear of the palm leaves */
+ const sitters=sample(['m2','m3','m4','m6','m7','m9','m10','m11','m12'],6) /* m8 (crying) left out */;
+ 
  return `<div class="deco" aria-hidden="true"><i class="sun"></i><i class="cloud c1">☁️</i><i class="cloud c2">☁️</i>
   ${fly.map((b,k)=>{const rt=Math.random()<.5,d=8+Math.random()*7;
    return `<i class="bird ${rt?'rt':'lt'}" style="top:${6+k*20+Math.random()*8}%;font-size:${26+Math.round(Math.random()*12)}px;--d:${d.toFixed(1)}s;--dl:${(-Math.random()*d).toFixed(1)}s;--w:${(1+Math.random()*1.2).toFixed(1)}s;--amp:${10+Math.round(Math.random()*18)}px"><s><u><b><img src="mavis/${b}.webp" alt="" draggable="false"></b></u></s></i>`}).join('')}
-  ${sitters.map((m,k)=>`<i class="sit mv" style="${spots[k]};animation-delay:${(-k*.37).toFixed(2)}s"><img src="mavis/${m}.webp" alt="" draggable="false" style="transform:rotate(${(Math.random()*16-8).toFixed(0)}deg)"></i>`).join('')}
+  ${sitters.map((m,k)=>`<i class="sit mv" style="visibility:hidden;animation-delay:${(-k*.37).toFixed(2)}s"><img src="mavis/${m}.webp" alt="" draggable="false" style="transform:rotate(${(Math.random()*16-8).toFixed(0)}deg)"></i>`).join('')}
   <i class="leaf l1">🌿</i><i class="leaf l2">🌴</i><i class="leaf l3">🍃</i><i class="leaf l4">🌿</i>
   ${notes.map((n,k)=>`<i class="dnote" style="left:${12+k*22}%;animation-delay:${-k*1.5}s">${n}</i>`).join('')}</div>`;
 }
+/* Mavis Says: put the stickers only where nothing of the game is (never behind the sentence, text or buttons).
+   Sitting stickers try spots along the edges; flying ones use a free horizontal band, or are hidden. */
+function fitDeco(){
+ const d=stage.querySelector('.deco');if(!d)return;
+ const S0=stage.getBoundingClientRect(),W=S0.width,H=S0.height,pad=6;
+ const busy=[];
+ [...stage.children].forEach(e=>{if(e===d||e.classList.contains('pop-fx'))return;const r=document.createRange();r.selectNodeContents(e);
+  [...r.getClientRects()].forEach(q=>{if(q.width>2&&q.height>2)busy.push({x:q.left-S0.left-pad,y:q.top-S0.top-pad,w:q.width+2*pad,h:q.height+2*pad})})});
+ d.querySelectorAll('.leaf').forEach(e=>{const q=e.getBoundingClientRect();busy.push({x:q.left-S0.left,y:q.top-S0.top,w:q.width,h:q.height})});
+ const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+ const sz=Math.max(54,Math.min(84,innerWidth*.11)),sh=sz*1.05;
+ const spots=[];for(let f=0;f<=1.0001;f+=.125){spots.push([4,f*(H-sh-4)+2],[W-sz-4,f*(H-sh-4)+2])}
+ for(let f=.15;f<=.86;f+=.14)spots.push([f*(W-sz),2],[f*(W-sz),H-sh-2]);
+ /* free bands across the whole width for the flying birds */
+ const ys=busy.filter(q=>q).map(q=>[Math.max(0,q.y),Math.min(H,q.y+q.h)]).sort((a,b)=>a[0]-b[0]);
+ const gaps=[];let y=0;ys.forEach(([a,b])=>{if(a-y>=46)gaps.push([y,a]);y=Math.max(y,b)});if(H-y>=46)gaps.push([y,H]);
+ d.querySelectorAll('.bird').forEach((e,k)=>{
+  if(!gaps.length){e.style.display='none';return}
+  const [a,b]=gaps[k%gaps.length],fs=Math.min(34,(b-a)/2.4),bh=fs*2.4*.85,amp=Math.max(0,Math.min(parseFloat(e.style.getPropertyValue('--amp'))||12,(b-a-bh)/2-3));
+  e.style.setProperty('--amp',amp+'px');
+  Object.assign(e.style,{top:(a+(b-a-bh)/2)+'px',fontSize:fs+'px',display:''})});
+ spots.sort(()=>Math.random()-.5);let shown=0;
+ d.querySelectorAll('.sit').forEach(e=>{
+  if(++shown>4){e.style.display='none';return}
+  const sp=spots.find(([x,y])=>{const b={x:x-6,y:y-16,w:sz+12,h:sh+22}; /* room for the hop (12px) and the tilt */return !busy.some(q=>hit(b,q))});
+  if(!sp){e.style.display='none';return}
+  busy.push({x:sp[0]-sz*.45,y:sp[1]-sz*.45,w:sz*1.9,h:sh+sz*.9}); /* keep them spread out */
+  Object.assign(e.style,{left:sp[0]+'px',top:sp[1]+'px',right:'auto',bottom:'auto',visibility:'visible',display:''})});
+ }
 function decoBeat(){
  const bn=['🎵','🎶','⭐','🎵','🎶','✨'];
  return `<div class="deco" aria-hidden="true"><i class="dspot p1"></i><i class="dspot p2"></i><i class="dball">🪩</i><i class="dball b2">🪩</i>
@@ -2177,6 +2206,7 @@ function startEcho(w){
     ${SR?'<button class="btn ec-mic" id="ec-mic">🎤 Say it</button>':''}
     <button class="btn${SR?' ghost':''}" id="ec-next">I said it! ▶</button>
    </div><div class="fb" id="fb"></div>`;
+  { const fd=()=>{if(session.echo&&stage.querySelector('.deco'))fitDeco()};later(fd,60);stage.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',fd,{once:true})}); }
   const talk=()=>{const p=$('#ec-p');if(p){p.classList.remove('talk');void p.offsetWidth;p.classList.add('talk')}say(text)};
   $('#ec-listen').onclick=talk;
   $('#ec-next').onclick=next;
@@ -2213,7 +2243,7 @@ function startEcho(w){
  function next(){if(session.rec)try{session.rec.abort()}catch(e){}session.rec=null;popFx(stage,['🐦','🪶','🐤']);ri++;ri<rounds.length?round():finish()}
  function finish(){
   const stars=!SR||heardOk>=3?3:heardOk>=1?2:1;
-  bonusEnd(S.echo,w,stars,'Mavis Says complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);stage.insertAdjacentHTML('afterbegin',decoEcho());stage.classList.add('party');
+  bonusEnd(S.echo,w,stars,'Mavis Says complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);stage.insertAdjacentHTML('afterbegin',decoEcho());stage.classList.add('party');later(fitDeco,60);
  }
  round();
 }
