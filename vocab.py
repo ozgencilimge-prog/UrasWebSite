@@ -20,7 +20,7 @@ LEVELS = [
 ant:karınca:🐜|hen:tavuk:🐔|goat:keçi:🐐|lamb:kuzu:🐑|van:minibüs:🚐|tram:tramvay:🚋|cap:kep / şapka:🧢|mug:kupa bardak:☕
 teapot:çaydanlık:🫖|cheese:peynir:🧀|nut:fıstık / kuruyemiş:🥜|pie:turta:🥧|tea:çay:🍵|zoo:hayvanat bahçesi:🦁|mum:anne:👩|dad:baba:👨
 lip:dudak:💋|toe:ayak parmağı|hug:sarılmak:🤗|sit:oturmak:🪑|eat:yemek yemek:🍽️|see:görmek:👀|new:yeni:🆕|old:eski / yaşlı:👴
-wet:ıslak:💦|dry:kuru:🌵|fun:eğlence:🎉|net:file:🥅|fan:taraftar:📣|hop:sekmek:🐇|tap:dokunmak:👆|hill:tepe:🌄
+wet:ıslak:💦|dry:kuru:🌵|fun:eğlence:🎉|net:file:🥅|fan:taraftar:📣|hop:sekmek:🐇|touch:dokunmak:👆|hill:tepe:🌄
 lake:göl:🏞️|park:park:⛲|road:yol:🛣️|tyre:lastik:🛞|seat:koltuk:💺|kite:uçurtma:🪁|lamp:lamba:🪔|wall:duvar:🧱
 roof:çatı:🏠|tent:çadır:⛺|rice:pirinç:🍚|soup:çorba:🥣|corn:mısır:🌽|pear:armut:🍐|kiwi:kivi:🥝|knee:diz:🦵
 neck:boyun|hair:saç:💇|face:yüz:🙂|snail:salyangoz:🐌|ring:yüzük:💍|bell:zil:🔔|gift:hediye:🎁|doll:oyuncak bebek:🪆
