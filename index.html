@@ -281,6 +281,7 @@ button{font:inherit;color:inherit}
 .pic.jumpy .jsh{transform-origin:50px 103px;animation:jumpsh .9s cubic-bezier(.3,0,.4,1) infinite}
 @keyframes jumpy{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @keyframes jumpsh{0%,100%{transform:scale(1)}50%{transform:scale(.6);opacity:.5}}
+.pic.emo img.e3d.photo{width:1.75em;height:1.25em;object-fit:cover;border-radius:.18em;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
 .pic.emo img.e3d{width:1.2em;height:1.2em;object-fit:contain;display:block;margin:auto;pointer-events:none;-webkit-user-drag:none}
 .tt-picrow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .tt-tr{font-weight:800;font-size:18px;color:var(--muted);background:rgba(255,255,255,.08);border:2px solid currentColor;border-radius:999px;padding:3px 12px}
@@ -1076,7 +1077,7 @@ const W=(en,tr,p,ex)=>({en,tr,p:typeof p==='string'?{e:p}:p,ex});
 const WEEKS=[
  {n:1,lv:1,tr:'Merhaba!',en:'Hello!',src:'1. sınıf: Hello! · 2. sınıf: School Life',chunk:'Good morning! My name is Uras. Nice to meet you.',chunkTr:'Günaydın! Benim adım Uras. Tanıştığımıza memnun oldum.',noFind:true,words:[
   W('hello','merhaba','👋',"Hello! I'm Uras."),W('good morning','günaydın','🌅','Good morning, Miss Pınar!'),W('good night','iyi geceler','🌙','Good night, Mum!'),W('goodbye','hoşça kal / güle güle','🚶','Goodbye! See you tomorrow!'),
-  W('welcome','hoş geldin','🤗','Welcome to my school!'),W('name','isim','📛','My name is Uras.'),W('friend','arkadaş','🤝','Kuzey is my friend.'),W('classmate','sınıf arkadaşı','👫','Asel is my classmate.'),
+  W('welcome','hoş geldin','🤗','Welcome to my school!'),W('name','isim','📛','My name is Uras.'),W('friend','arkadaş','🤝','Kuzey is my friend.'),W('classmate','sınıf arkadaşı',{e:'👫',photo:'photos/classmate.webp'},'Asel is my classmate.'),
   W('student','öğrenci','🧑‍🎓','I am a student.'),W('teacher','öğretmen','🧑‍🏫','This is my teacher.'),W('school','okul','🏫','I go to school.'),W('please','lütfen','🙏','A pencil, please.'),
   W('thank you','teşekkür ederim','💐','Thank you, teacher!'),W('sorry','özür dilerim','😔','Sorry, Defne!')]},
  {n:2,lv:1,tr:'Renkler',en:'Colours',src:'1. sınıf: Colours · 2. sınıf: Classroom Life',chunk:"What colour is it? It's red.",chunkTr:'Ne renk? Kırmızı.',words:[
@@ -1381,6 +1382,7 @@ function pic(p){
  if(p.car)return `<span class="pic">${carSVG(p.car)}</span>`; /* colour words: the mini car in that colour */
  if(p.dpad)return `<span class="pic">${dpadSVG(p.dpad)}</span>`;
  if(p.jump)return `<span class="pic jumpy">${JUMP_SVG}</span>`;
+ if(p.photo)return `<span class="pic emo"><img class="e3d photo" src="${p.photo}" alt="" draggable="false"></span>`; /* real photo (photos/CREDITS.txt) */
  if(p.count)return `<span class="pic count" data-n="${p.count}">${countSVG(p.count)}</span>`;
  const f=img3d(p.e);
  return f?`<span class="pic emo"><img class="e3d" src="img3d/${f}.webp" alt="" draggable="false" onerror="this.replaceWith(this.dataset.e)" data-e="${esc(p.e)}"></span>`:`<span class="pic emo">${p.e}</span>`;
@@ -2934,7 +2936,7 @@ function renderParent(){
    ${top.length?`<ul class="mlist">${top.map(([en,c])=>{const w=findWord(en);return `<li><button class="speak" data-word="${esc(en)}" aria-label="${esc(en)} dinle">🔊</button><b>${esc(en)}</b> ${w?'· '+esc(w.tr):''}<span>${c} hata</span></li>`}).join('')}</ul>`:'<p class="note">Henüz hata kaydı yok.</p>'}</div>
 
   <div><h3>ADHD Tips · DEHB için ipuçları</h3>
-   <ul class="tips"><li>Her gün aynı saatte kısa bir oturum yapın: 1 maç yeter (yaklaşık 10 dk).</li><li>Görevler arasında 3 saniyelik kısa bir hareket molası var, sonra oyun kendiliğinden devam eder.</li><li>Yanlış cevabın cezası yok, sadece tekrar var. Sonucu değil çabayı övün.</li><li>Haftanın cümlesini gün içinde oyunda kullanın, örneğin "Pass me the <b>blue</b> car!".</li></ul><p class="note" style="font-size:12px;margin-top:10px">Görsel kaynakları: 3D resimler: Microsoft Fluent Emoji (MIT).</p></div>
+   <ul class="tips"><li>Her gün aynı saatte kısa bir oturum yapın: 1 maç yeter (yaklaşık 10 dk).</li><li>Görevler arasında 3 saniyelik kısa bir hareket molası var, sonra oyun kendiliğinden devam eder.</li><li>Yanlış cevabın cezası yok, sadece tekrar var. Sonucu değil çabayı övün.</li><li>Haftanın cümlesini gün içinde oyunda kullanın, örneğin "Pass me the <b>blue</b> car!".</li></ul><p class="note" style="font-size:12px;margin-top:10px">Görsel kaynakları: "classmate" fotoğrafı Wikimedia Commons'tan (President Of Ukraine, CC0). 3D resimler: Microsoft Fluent Emoji (MIT).</p></div>
 
   <div class="row" style="justify-content:flex-start"><button class="btn small ghost" id="p-reset">İlerlemeyi sıfırla</button><span id="p-confirm" hidden><button class="btn small danger" id="p-reset-yes">Evet, ilerlemeyi sil</button> <button class="link" id="p-reset-no">Vazgeç</button></span></div>
   <p class="note">İlerleme bu cihazdaki tarayıcıda saklanır. Başka cihazdan açılırsa sıfırdan başlar. Sıfırlama fotoğrafı silmez.</p>`;
