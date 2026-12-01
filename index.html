@@ -1499,7 +1499,7 @@ const BADGES=[
  {id:'quest1',name:'Quest Master',tr:'Finish a level in Word Quest',ic:'🗺️',c:['#ffd166','#22d3ee'],prog:()=>[VOCAB_LEVELS.some(L=>vqLevelDone(L.n))?1:0,1]},
  {id:'pking',name:'Penalty King',tr:'Win a Penalty Cup',ic:'🥅',c:['#a3e635','#16a34a'],prog:()=>[Object.values(S.pcup||{}).some(x=>x&&x.won)?1:0,1]},
  {id:'chant',name:'Chant Champion',tr:'Finish 3 Chant Times',ic:'🥁',c:['#ff7ab8','#ffc93c'],prog:()=>[Object.keys(S.chant||{}).length,3]},
- {id:'echo',name:'Budgie Star',tr:'Finish 3 Budgie Says games',ic:'🦜',c:['#4ade80','#22d3ee'],prog:()=>[Object.keys(S.echo||{}).length,3]},
+ {id:'echo',name:'Maviş Star',tr:'Finish 3 Maviş Says games',ic:'🦜',c:['#4ade80','#22d3ee'],prog:()=>[Object.keys(S.echo||{}).length,3]},
  {id:'beat',name:'Beat Master',tr:'Finish 3 Beat Drops',ic:'🎯',c:['#ff8c1a','#ff2e88'],prog:()=>[Object.keys(S.beat||{}).length,3]}
 ];
 let badgeUid=0;
@@ -2121,7 +2121,7 @@ function popFx(box,ems){
 /* ---------- Echo Parrot: 7th (bonus) card of every week ----------
    5 rounds: the sentence of the week + 4 example sentences. The parrot says it, Uras says it back into
    the microphone; the words he says light up green. No microphone (or it does not hear him)? "I said it!" goes on. */
-function echoCard(){return bonusCard('echofx','🦜','Budgie Says','🦜 Listen','🎤 Say it back',S.echo[view]||0,'echo')}
+function echoCard(){return bonusCard('echofx','🦜','Maviş Says','🦜 Listen','🎤 Say it back',S.echo[view]||0,'echo')}
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 /* Maviş: Uras's own blue-and-white budgie, as a cool cartoon star (sunset sunglasses, gold chain) */
 const MAVIS=(()=>{const K='#132029';
@@ -2161,7 +2161,7 @@ function startEcho(w){
  let ri=0,heardOk=0;
  function round(){
   const text=rounds[ri],T=text.split(' ');
-  setProg(ri,rounds.length);$('#play-title').textContent=`Budgie Says · Week ${w} · ${ri+1} / ${rounds.length}`;
+  setProg(ri,rounds.length);$('#play-title').textContent=`Maviş Says · Week ${w} · ${ri+1} / ${rounds.length}`;
   stage.classList.remove('party');
   stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true"><img class="mv-st" src="mavis.webp" alt="" draggable="false"><span class="ec-name">Maviş</span></div>
    <p class="hint center">Listen to Maviş, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p>
@@ -2208,7 +2208,7 @@ function startEcho(w){
  function next(){if(session.rec)try{session.rec.abort()}catch(e){}session.rec=null;popFx(stage,['🐦','🪶','🐤']);ri++;ri<rounds.length?round():finish()}
  function finish(){
   const stars=!SR||heardOk>=3?3:heardOk>=1?2:1;
-  bonusEnd(S.echo,w,stars,'Budgie Says complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);stage.insertAdjacentHTML('afterbegin',decoEcho());stage.classList.add('party');
+  bonusEnd(S.echo,w,stars,'Maviş Says complete!',startEcho,['Great speaking, Uras!','Harika konuştun Uras!']);stage.insertAdjacentHTML('afterbegin',decoEcho());stage.classList.add('party');
  }
  round();
 }
