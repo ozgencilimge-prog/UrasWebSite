@@ -1547,15 +1547,15 @@ function finishTask(){
  }
 }
 function showBreak(next){
- const b=BREAKS[Math.floor(Math.random()*BREAKS.length)];let s=15;
+ const b=BREAKS[Math.floor(Math.random()*BREAKS.length)],BRK=3;let s=BRK; /* short: Uras skipped the long breaks; goes on by itself */
  $('#play-title').textContent='Move Break';setProg(0,1);
- stage.innerHTML=`<div class="brk"><p class="eyebrow">Move Break · <span lang="tr">hareket molası</span></p><div class="brk-ico" aria-hidden="true">${b.ic}</div><h2>${b.en}</h2><p>${b.tr}</p><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="bar" id="ringbar"/></svg><span id="sec">${s}</span></div><button class="btn" id="brk-go" disabled>I'm ready! →</button><button class="link" id="brk-skip">Skip break</button></div>`;
+ stage.innerHTML=`<div class="brk"><p class="eyebrow">Move Break · <span lang="tr">hareket molası</span></p><div class="brk-ico" aria-hidden="true">${b.ic}</div><h2>${b.en}</h2><p>${b.tr}</p><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="bar" id="ringbar"/></svg><span id="sec">${s}</span></div><button class="btn" id="brk-go">I'm ready! →</button></div>`;
  say(b.en);
- const iv=setInterval(()=>{s--;const el=$('#sec');if(!el){clearInterval(iv);return}el.textContent=Math.max(s,0);$('#ringbar').style.strokeDashoffset=276.5*(Math.max(s,0)/15);
-  if(s<=0){clearInterval(iv);$('#brk-go').disabled=false;good()}},1000);
+ const iv=setInterval(()=>{s--;const el=$('#sec');if(!el){clearInterval(iv);return}el.textContent=Math.max(s,0);$('#ringbar').style.strokeDashoffset=276.5*(Math.max(s,0)/BRK);
+  if(s<=0){clearInterval(iv);go()}},1000);
  session.iv=iv;
  const go=()=>{clearInterval(iv);next()};
- $('#brk-go').onclick=go;$('#brk-skip').onclick=go;
+ $('#brk-go').onclick=go;
 }
 
 /* ---------- Games ---------- */
@@ -2422,7 +2422,7 @@ function renderParent(){
    ${top.length?`<ul class="mlist">${top.map(([en,c])=>{const w=findWord(en);return `<li><button class="speak" data-word="${esc(en)}" aria-label="${esc(en)} dinle">🔊</button><b>${esc(en)}</b> ${w?'· '+esc(w.tr):''}<span>${c} hata</span></li>`}).join('')}</ul>`:'<p class="note">Henüz hata kaydı yok.</p>'}</div>
 
   <div><h3>ADHD Tips · DEHB için ipuçları</h3>
-   <ul class="tips"><li>Her gün aynı saatte kısa bir oturum yapın: 1 maç yeter (yaklaşık 10 dk).</li><li>Görevler arasındaki hareket molasını atlamayın, dikkati tazeler.</li><li>Yanlış cevabın cezası yok, sadece tekrar var. Sonucu değil çabayı övün.</li><li>Haftanın cümlesini gün içinde oyunda kullanın, örneğin "Pass me the <b>blue</b> car!".</li></ul></div>
+   <ul class="tips"><li>Her gün aynı saatte kısa bir oturum yapın: 1 maç yeter (yaklaşık 10 dk).</li><li>Görevler arasında 3 saniyelik kısa bir hareket molası var, sonra oyun kendiliğinden devam eder.</li><li>Yanlış cevabın cezası yok, sadece tekrar var. Sonucu değil çabayı övün.</li><li>Haftanın cümlesini gün içinde oyunda kullanın, örneğin "Pass me the <b>blue</b> car!".</li></ul></div>
 
   <div class="row" style="justify-content:flex-start"><button class="btn small ghost" id="p-reset">İlerlemeyi sıfırla</button><span id="p-confirm" hidden><button class="btn small danger" id="p-reset-yes">Evet, ilerlemeyi sil</button> <button class="link" id="p-reset-no">Vazgeç</button></span></div>
   <p class="note">İlerleme bu cihazdaki tarayıcıda saklanır. Başka cihazdan açılırsa sıfırdan başlar. Sıfırlama fotoğrafı silmez.</p>`;
