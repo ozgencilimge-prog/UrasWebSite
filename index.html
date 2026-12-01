@@ -647,13 +647,13 @@ body::before{background:#0d0420}
 #stage.beat-bg.thump .deco .eq span{animation:none;transform:scaleY(1)}
 #stage.beat-bg.thump{box-shadow:0 0 0 3px #ffc93c,0 0 36px rgba(255,201,60,.75)}
 #stage.beat-bg.win .deco .dspot{opacity:.55}
-.pop-fx{position:absolute;left:50%;top:50%;font-size:44px;pointer-events:none;z-index:3;animation:dcpop .9s ease-out forwards}
+.pop-fx{position:absolute;left:50%;top:50%;font-size:60px;pointer-events:none;z-index:3;animation:dcpop 1.3s ease-out both}
 @keyframes dcswing{0%,100%{transform:translateX(-50%) rotate(-12deg)}50%{transform:translateX(-50%) rotate(12deg)}}
 @keyframes dcbeam{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
 @keyframes dctw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 @keyframes dceq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
 @keyframes dcthump{from{transform:scale(1)}to{transform:scale(1.18)}}
-@keyframes dcpop{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2);opacity:0}}
+@keyframes dcpop{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.7) rotate(var(--rot));opacity:0}}
 @media (prefers-reduced-motion:reduce){.deco i,.deco .eq span{animation:none !important}.deco .bird,.deco .dnote,.deco .bn,.deco .cloud{display:none}}
 /* Beat Drop */
 .bd-top{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -2031,8 +2031,11 @@ function decoBeat(){
   <div class="eq">${Array.from({length:16},(_,k)=>`<span style="animation-delay:${-(k*37%9)/10}s"></span>`).join('')}</div></div>`;
 }
 function popFx(box,ems){
- ems.forEach((e,k)=>{const el=document.createElement('i');el.className='pop-fx';el.textContent=e;const a=k/ems.length*Math.PI*2;
-  el.style.setProperty('--dx',Math.cos(a)*110+'px');el.style.setProperty('--dy',Math.sin(a)*90+'px');box.appendChild(el);setTimeout(()=>el.remove(),950)});
+ /* big burst over the whole game area: every emoji twice, flying far out in all directions */
+ const W=box.clientWidth/2,H=box.clientHeight/2,all=ems.concat(ems);
+ all.forEach((e,k)=>{const el=document.createElement('i');el.className='pop-fx';el.textContent=e;const a=k/all.length*Math.PI*2+Math.random()*.4,r=.55+Math.random()*.4;
+  el.style.setProperty('--dx',Math.cos(a)*W*r+'px');el.style.setProperty('--dy',Math.sin(a)*H*r+'px');el.style.setProperty('--rot',(Math.random()*80-40)+'deg');
+  el.style.animationDelay=(k%3)*60+'ms';box.appendChild(el);setTimeout(()=>el.remove(),1500)});
 }
 
 /* ---------- Echo Parrot: 7th (bonus) card of every week ----------
@@ -2123,7 +2126,7 @@ function startBeat(w){
   const now=$('#bd-now');
   function show(){
    if(done)return;
-   if(cur&&cur.en===t.en&&!tapped){mist++;const f=$('#fb');f.innerHTML='<span>Kaçtı! Tekrar gelecek, hazır ol! 👀</span>';f.classList.add('show');queue=queue.concat(mk())}
+   if(cur&&cur.en===t.en&&!tapped){mist++;queue=queue.concat(mk())}
    $('#bd-prev').textContent=cur?cur.en:'';
    cur=queue.shift();if(!queue.length)queue=mk();tapped=false;
    now.className='bd-slot now';void now.offsetWidth;now.classList.add('pop');now.textContent=cur.en;
