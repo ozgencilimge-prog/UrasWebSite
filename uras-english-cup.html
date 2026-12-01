@@ -932,7 +932,7 @@ body{font-size:18px}
     <span class="pill pts" title="Total points · toplam puan">🏆 <b data-pts>0</b> pts</span>
     <span class="pill" title="Stars">⭐ <span id="st-stars">0</span></span>
     <button class="tbtn" id="open-badges" title="Badges · rozetler">🎖 <span id="st-badges">0</span></button>
-    <button class="tbtn" id="open-garage">🚗 Garage <span id="st-cars">0/60</span></button>
+    <button class="tbtn" id="open-garage">🚗 Garage <span id="st-cars">0/48</span></button>
     <button class="tbtn alt" id="open-parent">Parents</button>
   </div>
 </header>
@@ -1067,8 +1067,8 @@ const TASKS={
 };
 /* 5 maç x 2 görev = haftada 10 görev */
 const PLAN=[
- [{t:'listen',part:'a'},{t:'memory',part:'a'},{t:'write',part:'all'}],
- [{t:'listen',part:'b'},{t:'write',part:'a'}],
+ /* Mission 1 (old Missions 1 and 2 together: they were the same games) */
+ [{t:'listen',part:'all'},{t:'memory',part:'a'},{t:'write',part:'all'}],
  [{t:'memory',part:'b'},{t:'write',part:'b'}],
  /* Mission 4: Letter Race + Listen & Find; both get harder with the week's level (hint letters, listening prompt, pictures, rounds) */
  [{t:'race',part:'b'},{t:'listen',part:'b'}],
@@ -1107,6 +1107,8 @@ if(!S.vq)S.vq={};
 if(!S.plan2){const mv=o=>{const n={};Object.keys(o||{}).forEach(k=>{const m=k.match(/^w(\d+)d(\d+)(.*)$/);if(!m){n[k]=o[k];return}const d=+m[2];if(d===2)return;n[`w${m[1]}d${d>2?d-1:d}${m[3]}`]=o[k]});return n};S.done=mv(S.done);S.dayDone=mv(S.dayDone);S.plan2=1}
 /* New Mission 4 (Letter Race + Listen & Find) added before the Final Mission: move saved Final Mission progress up one */
 if(!S.plan3){const mv=o=>{const n={};Object.keys(o||{}).forEach(k=>{const m=k.match(/^w(\d+)d(\d+)(.*)$/);if(!m){n[k]=o[k];return}const d=+m[2];n[`w${m[1]}d${d>=3?d+1:d}${m[3]}`]=o[k]});return n};S.done=mv(S.done);S.dayDone=mv(S.dayDone);S.plan3=1}
+/* Missions 1 and 2 merged into one: Mission 1 keeps its saved progress, old Mission 2 is dropped, later missions move down one */
+if(!S.plan4){const mv=o=>{const n={};Object.keys(o||{}).forEach(k=>{const m=k.match(/^w(\d+)d(\d+)(.*)$/);if(!m){n[k]=o[k];return}const d=+m[2];if(d===1)return;n[`w${m[1]}d${d>1?d-1:d}${m[3]}`]=o[k]});return n};S.done=mv(S.done);S.dayDone=mv(S.dayDone);S.plan4=1}
 if(!S.pcup)S.pcup={}; /* Penalty Cup per week: {won, best:"3–1"} */
 if(!S.chant)S.chant={}; /* Chant Time per week: best stars */
 if(!S.echo)S.echo={}; /* Echo Parrot per week: best stars */
@@ -1504,9 +1506,9 @@ function renderHome(){
 
  /* Weeks as plain numbers; tapping one opens its sub-tabs below */
  $('#levels').innerHTML=WEEKS.map(x=>{const open=weekOpen(x.n),dn=PLAN.filter((_,d)=>dayComplete(x.n,d)).length,on=x.n===view&&weekDetail;
-  return `<button class="wk-num${on?' on':''}${x.n===view?' cur':''}" data-w="${x.n}" ${open?'':'disabled'} aria-expanded="${on}" title="Week ${x.n} · ${esc(x.en)}"><i class="wk-lbl">WEEK</i><b>${open?x.n:'🔒'}</b><small>${weekComplete(x.n)?'🏆':dn+'/5 ⭐'}</small></button>`}).join('');
+  return `<button class="wk-num${on?' on':''}${x.n===view?' cur':''}" data-w="${x.n}" ${open?'':'disabled'} aria-expanded="${on}" title="Week ${x.n} · ${esc(x.en)}"><i class="wk-lbl">WEEK</i><b>${open?x.n:'🔒'}</b><small>${weekComplete(x.n)?'🏆':dn+'/'+ND+' ⭐'}</small></button>`}).join('');
  $('#wk-strip').innerHTML=WEEKS.map(x=>{const open=weekOpen(x.n),dn=PLAN.filter((_,d)=>dayComplete(x.n,d)).length;
-  return `<button class="ws-chip${x.n===view?' cur':''}" data-wgo="${x.n}" ${open?'':'disabled'} title="Week ${x.n} · ${esc(x.en)}"><i>WEEK</i><b>${open?x.n:'🔒'}</b><small>${weekComplete(x.n)?'🏆':dn+'/5'}</small></button>`}).join('');
+  return `<button class="ws-chip${x.n===view?' cur':''}" data-wgo="${x.n}" ${open?'':'disabled'} title="Week ${x.n} · ${esc(x.en)}"><i>WEEK</i><b>${open?x.n:'🔒'}</b><small>${weekComplete(x.n)?'🏆':dn+'/'+ND}</small></button>`}).join('');
  $('#week-detail').hidden=!weekDetail;
  $('#week-subtabs').innerHTML=[['missions','🎯 Missions'],['sentence','🗣️ Sentence'],['wall','🧱 Word Wall']].map(([id,t])=>`<button class="sub-tab${weekSub===id?' on':''}" data-wsub="${id}" role="tab" aria-selected="${weekSub===id}">${t}</button>`).join('');
  document.querySelectorAll('#week-detail [data-sub]').forEach(d=>{d.hidden=d.dataset.sub!==weekSub});
@@ -1662,19 +1664,21 @@ function finishTask(){
  confetti();cheer();setProg(1,1);
  const nextT=replay?(t+1<PLAN[d].length?t+1:-1):PLAN[d].findIndex((_,j)=>!S.done[tk(w,d,j)]);
  if(nextT!==-1){
-  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐⭐⭐</div><h2>Great job, Uras!</h2><p>+${first?3:1} ${first?'stars':'star'} · Sıradaki göreve geç!</p><button class="btn" id="r-next">Move Break →</button></div>`;
+  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐⭐⭐</div><h2>Good job, Uras!</h2><p>+${first?3:1} ${first?'stars':'star'} · Sıradaki göreve geç!</p><button class="btn" id="r-next">Move Break →</button></div>`;
+  say('Good job, Uras!');
   $('#r-next').onclick=()=>showBreak(()=>runTask(nextT));
   return;
  }
  if(nowDay&&!wasDay){
   const n=completedDays();const car=carAt(n-1);
   stage.innerHTML=`<div class="res"><p class="eyebrow">Full time · <span lang="tr">bugünlük bu kadar</span></p><h2>You won a new car!</h2><div class="prize">${carSVG(car.color,n,car.v)}</div><p class="carname">${car.name}</p>${wkDone?`<p>🏆 Week ${w} Cup: Hafta ${w} kupası da senin!${w<NW?' Yeni hafta açıldı.':''}</p>`:'<p>See you tomorrow! Yarın yeni maçta görüşürüz.</p>'}<div class="row"><button class="btn" id="r-garage">Open Garage</button><button class="btn ghost" id="r-home">Home</button></div></div>`;
-  say('Great job, Uras!');
+  say('Good job, Uras! You won a new car!');
   if(wkDone&&w<NW)view=w+1;
   $('#r-garage').onclick=()=>{closePlay();openGarage()};
   $('#r-home').onclick=closePlay;
  }else{
-  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐</div><h2>Practice complete!</h2><p>Çok iyi çalıştın.</p><button class="btn" id="r-home">Home</button></div>`;
+  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐</div><h2>Good job, Uras!</h2><p>Practice complete! Çok iyi çalıştın.</p><button class="btn" id="r-home">Home</button></div>`;
+  say('Good job, Uras!');
   $('#r-home').onclick=closePlay;
  }
 }
@@ -1720,7 +1724,7 @@ const GAMES={
   function round(){
    setProg(i,R);const t=order[i];const n=ctx.hard?4:ctx.lv.opts;
    const opts=shuffle([t,...others(t,ctx.all,n-1)]);
-   stage.innerHTML=`<div class="pen"><div class="goal"><div class="keeper" id="keeper">${KEEPER}</div></div><div class="spot"></div><div class="ball" id="ball">⚽</div><div class="score">GOL ${goals}</div><div class="golt" id="golt">GOL!</div></div>
+   stage.innerHTML=`<div class="pen"><div class="goal"><div class="keeper" id="keeper">${KEEPER}</div></div><div class="spot"></div><div class="ball" id="ball">⚽</div><div class="score" id="pscore">GOL ${goals}</div><div class="golt" id="golt">GOL!</div></div>
     <div class="qrow"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Bu ne? Doğru kelimeyi seç!</p><button class="speak" id="g-hint">🔊 Hint</button></div></div>
     <div class="opts">${opts.map((o,k)=>`<button class="opt word${wcls(o.en)}" data-k="${k}">${esc(o.en)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
    $('#g-hint').onclick=()=>say(t.en);
@@ -1732,7 +1736,7 @@ const GAMES={
      b.classList.add('ok');goals++;
      ball.style.transform=`translate(calc(-50% + ${side*85}px),-150px) scale(.55)`;
      k.style.transform=`translateX(calc(-50% + ${-side*55}px))`;
-     later(()=>{$('#golt').classList.add('on');cheer();say(t.en);showFb(t,ctx.lv)},450);
+     later(()=>{$('#golt').classList.add('on');const sc=$('#pscore');if(sc)sc.textContent='GOL '+goals;cheer();say(t.en);showFb(t,ctx.lv)},450); /* show the new goal count right away */
      later(()=>{i++;i<R?round():done()},2000);
     }else{
      b.classList.add('no');bad();miss(t);
@@ -1840,7 +1844,7 @@ GAMES.write=function(ctx,done){
 };
 
 /* ---------- Penalty Cup: bonus 6th activity of every week ----------
-   Opens when the week's 5 missions are done (or the parent's "all open" switch is on).
+   Opens when all the week's missions are done (or the parent's "all open" switch is on).
    Alternating turns: Uras kicks (picture -> pick the word) and saves (hear the word -> tap the picture),
    5 each; tied after that -> sudden death, up to 3 more pairs. Winning gives the week's cup. */
 const KEEPER_BLUE=KEEPER_URAS;
@@ -1920,7 +1924,8 @@ function startCup(w){
  function end(){
   setProg(10,10);
   const won=me>rival,draw=me===rival,prev=S.pcup[w],score=`${me}–${rival}`;
-  if(won&&!(prev&&prev.won))S.pcup[w]={won:true,best:score};else if(!prev)S.pcup[w]={won:false,best:score};
+  const better=(a,b)=>{const[x,y]=a.split('–').map(Number),[p,q]=b.split('–').map(Number);return x-y>p-q||(x-y===p-q&&x>p)};
+  if(won&&(!(prev&&prev.won)||better(score,prev.best)))S.pcup[w]={won:true,best:score};else if(!prev||(!prev.won&&better(score,prev.best)))S.pcup[w]={won:false,best:score};
   save();
   const pts=won?(prev&&prev.won?10:50):5;addPoints(pts);
   stage.innerHTML=`<div class="res">${won?'<div class="fw-space"></div>':''}<h2>${won?'You won the Penalty Cup!':draw?'Draw!':'So close!'}</h2><p class="pc-final">URAS ${me} – ${rival} ${esc(RVU)}</p><p>${won?'Champion of Week '+w+'!':'Try again, you can do it!'} · +${pts} points</p>
@@ -2624,7 +2629,7 @@ function renderRemote(){
     <b>${esc(d.ua||'Cihaz')}</b>${id===S.dev?' <span class="pd-me">bu cihaz</span>':''} <small>· son görülme ${trAgo(d.last)} (${trTime(d.last)})</small>
     <div class="pdev-s"><span>Hafta <b>${d.week}</b></span><span>Görev <b>${d.td} / ${d.total}</b></span><span>Puan <b>${d.pts}</b></span><span>⭐ <b>${d.stars}</b></span><span>Seri <b>${d.streak} gün</b></span><span>Bugün <b>${d.day===today()?d.min:0} dk</b></span></div>
     <div class="pbar"><i style="width:${d.total?Math.round(d.td/d.total*100):0}%"></i></div>
-    ${d.weeks&&d.weeks.length?`<div class="pdev-w">${d.weeks.map((v,i)=>`<span class="${v>=5?'full':v?'part':''}" title="Week ${i+1}: ${v}/5">${i+1}<small>${v}/5</small></span>`).join('')}</div>`:''}
+    ${d.weeks&&d.weeks.length?`<div class="pdev-w">${d.weeks.map((v,i)=>`<span class="${v>=ND?'full':v?'part':''}" title="Week ${i+1}: ${v}/${ND}">${i+1}<small>${v}/${ND}</small></span>`).join('')}</div>`:''}
     <div class="row" style="justify-content:space-between;align-items:center"><small class="note">IP: ${esc(d.ip||'-')} ${d.city?'· '+esc(d.city):''} · cihaz no: ${esc(id)}</small><button class="link danger" data-pdel="${esc(id)}">🗑 Bu cihazı sil</button></div></div>`).join('')}</div>`:'<p class="note">Henüz kayıt yok. Uras siteyi açınca burada görünecek.</p>'}
   <h3>⏱️ Son 14 gün · günlük süre</h3>
   <div class="pday">${dlist.slice().reverse().map(k=>{const v=per[k]||0;return `<div title="${k}: ${v} dk"><i style="height:${Math.round(v/maxm*100)}%"></i><b>${v}</b><small>${k.slice(8)}.${k.slice(5,7)}</small></div>`}).join('')}</div>
