@@ -362,6 +362,7 @@ button{font:inherit;color:inherit}
 .finish{z-index:1;box-shadow:0 0 12px #fff}
 .racer{bottom:6px;z-index:2}
 .racer svg{filter:drop-shadow(0 0 6px #22d3ee)}
+#racer .uras-car{filter:drop-shadow(0 0 6px #22d3ee)}
 
 /* Neon city sunset theme */
 body{background:#14072e}
@@ -566,7 +567,10 @@ body::before{background:#0d0420}
 .m-prize b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--sun)}
 .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .mtile{background:#140a2e;color:#fff;border:3px solid #22d3ee;border-radius:18px;padding:16px 10px;display:grid;gap:4px;justify-items:center;text-align:center;cursor:pointer;box-shadow:0 4px 0 #0d0420,0 0 14px rgba(34,211,238,.35);min-width:0}
-.mtile .mt-car svg{width:58px;height:auto;display:block}
+.mtile .mt-car .uras-car{width:64px;height:auto;display:block}
+.uras-car{width:100%;height:auto;display:block}
+.rival-car{position:relative;display:block}
+.rival-car b{position:absolute;left:45.3%;top:62.4%;transform:translate(-50%,-50%);width:19.5%;height:40%;border-radius:50%;background:#fff;border:2px solid #132029;display:grid;place-items:center;font-family:var(--display);font-weight:400;font-size:15px;color:#132029;line-height:1}
 .mt-ic{font-size:38px;line-height:1.1}
 .mtile b{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.1}
 .mtile small{color:#d8c8f0;font-weight:800;font-size:12.5px}
@@ -1282,7 +1286,10 @@ function miniCar(c,label,st){
  [38,90].forEach(x=>{s+=`<circle cx="${x}" cy="50" r="10" fill="${K}"/><circle cx="${x}" cy="50" r="6.3" fill="#9ca3af" stroke="#e5e7eb" stroke-width="1"/><path d="M${x-4.6} ${50-2.5} A5.2 5.2 0 0 1 ${x-1} ${50-5}" stroke="#ef4444" stroke-width="2.4" fill="none"/><circle cx="${x}" cy="50" r="2.2" fill="${K}"/><circle cx="${x}" cy="50" r=".9" fill="#ff8c1a"/>`});
  return s+'</svg>';
 }
-const MINI_URAS=miniCar('#e63946','URAS');
+/* Uras's own race car: the picture the family made (background removed), used wherever Uras drives */
+const MINI_URAS='<img class="uras-car" src="uras-car.webp" alt="" draggable="false">';
+/* Rival: the same car in another colour, with its own number over the URAS badge */
+const rivalCar=(hue,num)=>`<span class="rival-car"><img class="uras-car" src="uras-car.webp" alt="" draggable="false" style="filter:hue-rotate(${hue}deg) saturate(1.1)"><b>${num}</b></span>`;
 function dpadSVG(dir){
  const arm={up:[38,4,24,36],down:[38,60,24,36],left:[4,38,36,24],right:[60,38,36,24]};
  const tri={up:'50,10 42,25 58,25',down:'50,90 42,75 58,75',left:'10,50 25,42 25,58',right:'90,50 75,42 75,58'};
@@ -2242,7 +2249,7 @@ function renderTypingCard(){
 function startTyping(){
  session={typing:true};openPlay();stage.classList.add('neon');$('#play-title').textContent='Word Racer';
  let level=S.typing.level,list,wi,pos,letters,totalL,doneL,rp=0,racing=false,combo=0,lastHit=0;
- const RIVALS=['#2f6fed','#0b2a6f','#8e44ad','#ff2e88','#14b8a6']; /* rival minis have yellow stripes */let rivalC=RIVALS[0];
+ const RIVALS=[210,240,280,120,170]; /* rival car colours (hue turns of Uras's red car): blue, navy, purple, green, teal */let rivalC=RIVALS[0];
  const typable=c=>/[a-z ]/i.test(c);
  const skip=()=>{while(pos<letters.length&&!typable(letters[pos]))pos++};
  const carPos=()=>{const p=totalL?doneL/totalL:0;return `calc(${p*100}% - ${p*96}px)`};
@@ -2271,7 +2278,7 @@ function startTyping(){
  function render(){
   const w=list[wi];const fw=findWord(w.toLowerCase());
   stage.innerHTML=`<div class="tt-top"><span><span class="tt-lights" id="tt-lights"><i></i><i></i><i class="${racing?'g':''}"></i></span><span class="lvl-badge">Level ${level}</span></span><span class="tt-race" id="tt-pos">${racing?(myP()>=rp?'<b>1st</b> 🏆':'2nd · faster!'):'Ready…'}</span><span class="tt-combo" id="tt-combo">${combo>=3?'🔥 x'+combo:''}</span><span class="tt-count">Word ${wi+1} / ${WPL}</span><button class="speak" id="tt-say" aria-label="Dinle">🔊 Listen</button></div>
-   <div class="road${racing?' go':''}" id="road"><div class="tw-snow"></div><div class="speedl"></div><div class="lane"></div><div class="finish"></div><div class="racer rival" id="rival" style="left:${rivPos()}">${miniCar(rivalC,level,'#ffd400')}</div><div class="racer" id="racer" style="left:${carPos()}">${MINI_URAS}</div></div>
+   <div class="road${racing?' go':''}" id="road"><div class="tw-snow"></div><div class="speedl"></div><div class="lane"></div><div class="finish"></div><div class="racer rival" id="rival" style="left:${rivPos()}">${rivalCar(rivalC,level)}</div><div class="racer" id="racer" style="left:${carPos()}">${MINI_URAS}</div></div>
    ${fw||trOf(w)?`<div class="tt-picrow">${fw?`<div class="tt-pic">${pic(fw.p)}</div>`:''}${trOf(w)?`<span class="tt-tr" lang="tr">${esc(trOf(w))}</span>`:''}</div>`:''}
    <div class="tt-word" id="tt-word" aria-live="polite">${lettersHTML(letters,pos)}</div>
    <p class="hint center">Klavyeden ya da aşağıdaki tuşlardan yaz.</p>
