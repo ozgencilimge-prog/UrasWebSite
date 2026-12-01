@@ -1731,7 +1731,7 @@ function finishTask(){
  confetti();cheer();setProg(1,1);
  const nextT=replay?(t+1<PLAN[d].length?t+1:-1):PLAN[d].findIndex((_,j)=>!S.done[tk(w,d,j)]);
  if(nextT!==-1){
-  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐⭐⭐</div><h2>Good job, Uras!</h2><p>+${first?3:1} ${first?'stars':'star'} · Sıradaki göreve geç!</p><button class="btn" id="r-next">Move Break →</button></div>`;
+  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐⭐⭐</div><h2>Good job, Uras!</h2><p>+${first?3:1} ${first?'stars':'star'} · Next game!</p><button class="btn" id="r-next">Move Break →</button></div>`;
   say('Good job, Uras!');
   $('#r-next').onclick=()=>showBreak(()=>runTask(nextT));
   return;
@@ -1744,7 +1744,7 @@ function finishTask(){
   $('#r-garage').onclick=()=>{closePlay();openGarage()};
   $('#r-home').onclick=closePlay;
  }else{
-  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐</div><h2>Good job, Uras!</h2><p>Practice complete! Çok iyi çalıştın.</p><button class="btn" id="r-home">Home</button></div>`;
+  stage.innerHTML=`<div class="res"><div class="stars" aria-hidden="true">⭐</div><h2>Good job, Uras!</h2><p>Practice complete! You worked hard.</p><button class="btn" id="r-home">Home</button></div>`;
   say('Good job, Uras!');
   $('#r-home').onclick=closePlay;
  }
@@ -1774,7 +1774,7 @@ const GAMES={
   function round(){
    setProg(i,R);const t=order[i];const n=ctx.hard?4:ctx.lv.opts;const pr=promptFor(t,ctx);
    const opts=shuffle([t,...others(t,ctx.all,n-1)]);
-   stage.innerHTML=`<div class="q"><button class="speak big" id="g-speak" aria-label="Tekrar dinle">🔊</button><p class="saytxt" lang="en">${esc(pr)}</p><p class="hint">Oku ya da dinle, doğru resme dokun</p></div><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-label="Seçenek ${k+1}">${pic(o.p)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+   stage.innerHTML=`<div class="q"><button class="speak big" id="g-speak" aria-label="Tekrar dinle">🔊</button><p class="saytxt" lang="en">${esc(pr)}</p><p class="hint">Read or listen, then touch the right picture!</p></div><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}" aria-label="Seçenek ${k+1}">${pic(o.p)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
    $('#g-speak').onclick=()=>say(pr);
    later(()=>say(pr),350);
    let locked=false;
@@ -1791,8 +1791,8 @@ const GAMES={
   function round(){
    setProg(i,R);const t=order[i];const n=ctx.hard?4:ctx.lv.opts;
    const opts=shuffle([t,...others(t,ctx.all,n-1)]);
-   stage.innerHTML=`<div class="pen"><div class="goal"><div class="keeper" id="keeper">${KEEPER}</div></div><div class="spot"></div><div class="ball" id="ball">⚽</div><div class="score" id="pscore">GOL ${goals}</div><div class="golt" id="golt">GOL!</div></div>
-    <div class="qrow"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Bu ne? Doğru kelimeyi seç!</p><button class="speak" id="g-hint">🔊 Hint</button></div></div>
+   stage.innerHTML=`<div class="pen"><div class="goal"><div class="keeper" id="keeper">${KEEPER}</div></div><div class="spot"></div><div class="ball" id="ball">⚽</div><div class="score" id="pscore">GOALS ${goals}</div><div class="golt" id="golt">GOAL!</div></div>
+    <div class="qrow"><div class="qpic">${pic(t.p)}</div><div><p class="hint">What is it? Pick the right word!</p><button class="speak" id="g-hint">🔊 Hint</button></div></div>
     <div class="opts">${opts.map((o,k)=>`<button class="opt word${wcls(o.en)}" data-k="${k}">${esc(o.en)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
    $('#g-hint').onclick=()=>say(t.en);
    let locked=false;
@@ -1803,13 +1803,13 @@ const GAMES={
      b.classList.add('ok');goals++;
      ball.style.transform=`translate(calc(-50% + ${side*85}px),-150px) scale(.55)`;
      k.style.transform=`translateX(calc(-50% + ${-side*55}px))`;
-     later(()=>{$('#golt').classList.add('on');const sc=$('#pscore');if(sc)sc.textContent='GOL '+goals;cheer();say(t.en);showFb(t,ctx.lv)},450); /* show the new goal count right away */
+     later(()=>{$('#golt').classList.add('on');const sc=$('#pscore');if(sc)sc.textContent='GOALS '+goals;cheer();say(t.en);showFb(t,ctx.lv)},450); /* show the new goal count right away */
      later(()=>{i++;i<R?round():done()},2000);
     }else{
      b.classList.add('no');bad();miss(t);
      ball.style.transform=`translate(calc(-50% + ${side*60}px),-120px) scale(.65)`;
      k.style.transform=`translateX(calc(-50% + ${side*60}px))`;
-     const f=$('#fb');f.textContent='Saved! Kaleci kurtardı, tekrar dene.';f.classList.add('show');
+     const f=$('#fb');f.textContent='Saved! The keeper stopped it. Try again!';f.classList.add('show');
      later(()=>{ball.style.transform='translate(-50%,0)';k.style.transform='translateX(-50%)';b.classList.remove('no');b.disabled=true;b.style.opacity=.35;locked=false},850);
     }
    });
@@ -1828,7 +1828,7 @@ const GAMES={
    const skipP=()=>{while(p<L.length&&!isLt(L[p]))p++};skipP();
    const tiles=shuffle(L.filter(isLt));
    stage.innerHTML=`<div class="road"><div class="tw-snow"></div><div class="lane"></div><div class="finish"></div><div class="racer" id="racer" style="left:${pos()}">${MINI_URAS}</div></div>
-    <div class="qrow"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Harfleri sırayla seç!${ghost?'<br>Silik harfleri takip et.':''}</p><button class="speak" id="g-hint">🔊 Listen</button></div></div>
+    <div class="qrow"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Pick the letters in order!${ghost?'<br>Follow the light letters.':''}</p><button class="speak" id="g-hint">🔊 Listen</button></div></div>
     <div class="slots">${L.map((c,k)=>isLt(c)?`<span class="slot" data-k="${k}">${ghost?`<em>${esc(c)}</em>`:''}</span>`:`<span class="slot filled" data-k="${k}" style="border-bottom-color:transparent">${c===' '?'&nbsp;':esc(c)}</span>`).join('')}</div>
     <div class="tiles">${tiles.map((c,k)=>`<button class="tile" data-k="${k}">${esc(c)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
    $('#g-hint').onclick=()=>say(t.en);later(()=>say(t.en),350);
@@ -1852,7 +1852,7 @@ const GAMES={
   const cards=shuffle(ws.flatMap((w,id)=>[{id,kind:'p'},{id,kind:'w'}]));
   let open=[],matched=0,busy=false;
   setProg(0,ws.length);
-  stage.innerHTML=`<p class="hint center">Kartları çevir: resim ile kelimeyi eşleştir!</p><div class="mem ${ws.length>4?'many':''}">${cards.map((c,k)=>`<button class="mcard" data-k="${k}" aria-label="Kart ${k+1}"><span class="back">?</span><span class="face">${c.kind==='p'?pic(ws[c.id].p):`<b class="${wcls(ws[c.id].en).trim()}">${esc(ws[c.id].en)}</b>`}</span></button>`).join('')}</div><div class="fb" id="fb"></div>`;
+  stage.innerHTML=`<p class="hint center">Flip the cards: match the picture and the word!</p><div class="mem ${ws.length>4?'many':''}">${cards.map((c,k)=>`<button class="mcard" data-k="${k}" aria-label="Kart ${k+1}"><span class="back">?</span><span class="face">${c.kind==='p'?pic(ws[c.id].p):`<b class="${wcls(ws[c.id].en).trim()}">${esc(ws[c.id].en)}</b>`}</span></button>`).join('')}</div><div class="fb" id="fb"></div>`;
   stage.querySelectorAll('.mcard').forEach(b=>b.onclick=()=>{
    if(busy||b.classList.contains('up'))return;const c=cards[+b.dataset.k];b.classList.add('up');tick();
    if(c.kind==='w')say(ws[c.id].en);
@@ -1886,7 +1886,7 @@ GAMES.write=function(ctx,done){
   const gi=lvn===3?gapInfo(t):null;
   if(lvn===3&&!gi)blanks=L.map((_,k)=>k).filter(k=>k>0&&isL(k));
   const boxes=L.map((c,k)=>blanks.includes(k)?`<input class="gapbox" data-k="${k}" maxlength="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Harf ${k+1}">`:`<span class="gapfix">${esc(c)}</span>`).join('');
-  const hint=lvn===1?'Eksik harfi yaz!':gi?'Cümledeki boşluğa kelimeyi yaz!':'Kelimenin geri kalanını yaz!';
+  const hint=lvn===1?'Type the missing letter!':gi?'Type the word in the gap!':'Type the rest of the word!';
   const line=gi?`<p class="gapsent">${esc(gi.before)}<span class="gapword">${boxes}</span>${esc(gi.after)}</p>`:`<div class="gapword big">${boxes}</div>`;
   stage.innerHTML=`<div class="qrow"><div class="qpic">${pic(t.p)}</div><div><p class="hint">${hint}</p><button class="speak" id="g-hint">🔊 Hint</button></div></div>${line}<div class="fb" id="fb"></div>`;
   $('#g-hint').onclick=()=>say(t.en);
@@ -2025,7 +2025,7 @@ function startChant(w){
   while(gaps.length<R.gaps&&cand.length){const c=cand.splice(Math.floor(Math.random()*cand.length),1)[0];if(!gaps.includes(c))gaps.push(c)}
   if(!gaps.length)gaps=[T.length-1];
   setProg(ri,rounds.length);$('#play-title').textContent=`Chant Time · Week ${w} · Round ${ri+1} / ${rounds.length}`;
-  stage.innerHTML=`<p class="hint center">Önce dinle. Sonra ritim boşluğa gelince doğru kelimeye dokun!</p>
+  stage.innerHTML=`<p class="hint center">Listen first. When the beat reaches the gap, touch the right word!</p>
    <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w${gaps.includes(i)?' gap':''}" data-i="${i}">${gaps.includes(i)?'_____':esc(t)}</span>`).join(' ')}</div>
    <div class="ch-drum" id="ch-drum" aria-hidden="true">🥁</div>
    <div class="opts" id="ch-opts"></div><div class="fb" id="fb"></div>`;
@@ -2050,7 +2050,7 @@ function startChant(w){
   }
   function finishRound(){
    stage.querySelectorAll('.ch-w.now').forEach(e=>e.classList.remove('now'));$('#ch-line').classList.add('all');say(R.text);
-   const f=$('#fb');f.innerHTML='<span><b>Chant it!</b> Cümleyi sen de yüksek sesle söyle!</span>';f.classList.add('show');
+   const f=$('#fb');f.innerHTML='<span><b>Chant it!</b> Say the sentence out loud!</span>';f.classList.add('show');
    const box=$('#ch-opts');box.className='row';
    box.innerHTML=`<button class="speak" id="ch-again">🔊 Again</button><button class="btn" id="ch-next">${ri+1<rounds.length?'Next ▶':'Finish ▶'}</button>`;
    $('#ch-again').onclick=()=>say(R.text);
@@ -2126,7 +2126,7 @@ function startEcho(w){
   setProg(ri,rounds.length);$('#play-title').textContent=`Echo Parrot · Week ${w} · ${ri+1} / ${rounds.length}`;
   stage.classList.remove('party');
   stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true">🦜</div>
-   <p class="hint center">Papağanı dinle, sonra ${SR?'🎤 düğmesine bas ve ':''}cümleyi yüksek sesle söyle!</p>
+   <p class="hint center">Listen to the parrot, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p>
    <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w" data-i="${i}">${esc(t)}</span>`).join(' ')}</div>
    <p class="ec-heard" id="ec-heard"></p>
    <div class="row" id="ec-btns">
@@ -2157,9 +2157,9 @@ function startEcho(w){
     const f=$('#fb');
     if(lit.size>=Math.ceil(T.length/2)){
      if(!won){won=true;heardOk++;good();stage.classList.add('party');popFx(stage,['🐦','🐤','🪶','⭐','🐥','🪶'])}
-     $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> Papağan seni duydu!</span>';f.classList.add('show');
+     $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> The parrot heard you!</span>';f.classList.add('show');
      const n=$('#ec-next');n.classList.remove('ghost');n.textContent=ri+1<rounds.length?'Next ▶':'Finish ▶';
-    }else{f.innerHTML='<span>Bir daha dene! Yüksek ve yavaş söyle. 🔊 ile tekrar dinleyebilirsin.</span>';f.classList.add('show')}
+    }else{f.innerHTML='<span>Try again! Say it loud and slow. Press 🔊 to listen again.</span>';f.classList.add('show')}
    };
    mic.classList.add('on');mic.textContent='🎤 Listening…';
    try{rec.start()}catch(e){session.rec=null;mic.classList.remove('on');mic.textContent='🎤 Say it'}
@@ -2191,7 +2191,7 @@ function startBeat(w){
   let queue=mk(),cur=null,tapped=false,done=false;
   setProg(ri,ROUNDS);$('#play-title').textContent=`Beat Drop · Week ${w} · ${ri+1} / ${ROUNDS}`;
   stage.classList.remove('win');
-  stage.innerHTML=decoBeat()+`<div class="bd-top"><div class="qpic">${pic(t.p)}</div><div><p class="hint">Bu resmin kelimesi ortadaki<br>kutuya gelince davula vur!</p><button class="speak" id="bd-hint">🔊 Listen</button></div></div>
+  stage.innerHTML=decoBeat()+`<div class="bd-top"><div class="qpic">${pic(t.p)}</div><div><p class="hint">When this picture's word is<br>in the middle box, hit the drum!</p><button class="speak" id="bd-hint">🔊 Listen</button></div></div>
    <div class="bd-lane"><div class="bd-slot" id="bd-prev"></div><div class="bd-slot now" id="bd-now">…</div><div class="bd-slot" id="bd-next"></div></div>
    <button class="bd-pad" id="bd-pad" aria-label="Davula vur">🥁</button><div class="fb" id="fb"></div>`;
   $('#bd-hint').onclick=()=>say(t.en);
@@ -2368,7 +2368,7 @@ function startPack(n,p){
  function card(){
   $('#play-title').textContent=title()+' · Learn';setProg(i,pack.length);
   const w=pack[i];
-  stage.innerHTML=`<p class="hint center">Resme bak, kelimeyi tahmin et. Sonra karta dokun!</p>
+  stage.innerHTML=`<p class="hint center">Look at the picture and guess the word. Then touch the card!</p>
    <button class="vq-card" id="vq-card" aria-label="Kartı çevir"><span class="vq-pic">${w.p?pic(w.p):'<span class="pic emo">🔤</span>'}</span><span class="vq-q">?<small>Dokun ve aç</small></span><span class="vq-a"><b>${esc(w.en)}</b><small>${esc(w.tr)}</small></span></button>
    <div class="row"><button class="speak" id="vq-say" hidden>🔊 Listen</button><button class="btn" id="vq-next" hidden>${i+1<pack.length?'Next card ▶':'Quiz time! ▶'}</button></div>
    <p class="center vq-count">Card ${i+1} / ${pack.length}</p>`;
@@ -2381,7 +2381,7 @@ function startPack(n,p){
  function quiz(){
   $('#play-title').textContent=title()+' · Quiz';setProg(qi,qs.length);
   const t=qs[qi],opts=shuffle([t,...others(t,pack,2)]),usePics=opts.every(o=>o.p);
-  stage.innerHTML=`<div class="q"><button class="speak big" id="g-speak" aria-label="Tekrar dinle">🔊</button><p class="saytxt" lang="en">${esc(t.en)}</p><p class="hint">${usePics?'Doğru resme dokun!':'Doğru Türkçe anlamı seç!'}</p></div>
+  stage.innerHTML=`<div class="q"><button class="speak big" id="g-speak" aria-label="Tekrar dinle">🔊</button><p class="saytxt" lang="en">${esc(t.en)}</p><p class="hint">${usePics?'Touch the right picture!':'Pick the Turkish meaning!'}</p></div>
    <div class="opts">${opts.map((o,k)=>`<button class="opt${usePics?'':' word'+wcls(o.tr)}" data-k="${k}">${usePics?pic(o.p):esc(o.tr)}</button>`).join('')}</div><div class="fb" id="fb"></div><p class="center vq-count">Question ${qi+1} / ${qs.length}</p>`;
   $('#g-speak').onclick=()=>say(t.en);later(()=>say(t.en),300);
   let locked=false;
@@ -2603,7 +2603,7 @@ function startSb(){
   let order=shuffle(words);
   for(let g=0;g<20&&words.length>1&&order.join(' ')===words.join(' ');g++)order=shuffle(words);
   stage.innerHTML=`<div class="sb-para" id="sb-para"></div>
-   <div class="qrow"><p class="hint">Kelimeleri sürükle ve doğru sıraya koy!</p><button class="speak" id="sb-say">🔊 Listen</button></div>
+   <div class="qrow"><p class="hint">Drag the words into the right order!</p><button class="speak" id="sb-say">🔊 Listen</button></div>
    <p class="sb-tr" lang="tr">${esc(P()[si][1])}</p>
    <div class="sb-zone sb-answer" id="sb-ans" aria-label="Cümle"></div>
    <div class="sb-zone sb-bank" id="sb-bank" aria-label="Kelimeler">${order.map(t=>`<button class="sb-tile" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
