@@ -704,6 +704,7 @@ body::before{background:#0d0420}
 .bd-slot.now.hit{background:#bbf7d0;border-color:#4ade80}
 .bd-slot.now.wrong{background:#fecdd3;border-color:#ff2e88}
 .bd-pad{display:block;margin:6px auto 0;width:150px;height:150px;border-radius:50%;font-size:70px;line-height:1;background:radial-gradient(circle at 40% 35%,#ff7ab8,#ff2e88 60%,#9d174d);border:5px solid #0d0420;box-shadow:0 6px 0 #0d0420,0 0 24px rgba(255,46,136,.6);cursor:pointer;touch-action:manipulation}
+#stage.neon .fb .bd-oops{position:relative;z-index:2;justify-self:center;background:#0d0420e6;border:2px solid #ff2e88;border-radius:999px;padding:3px 14px;color:#fff;font-size:clamp(16px,3.6vw,20px)}
 .bd-pad:active{transform:translateY(4px);box-shadow:0 2px 0 #0d0420}
 @media (max-width:520px){.bd-pad{width:120px;height:120px;font-size:56px}}
 /* Penalty Cup */
@@ -2234,9 +2235,11 @@ function startBeat(w){
    <button class="bd-pad" id="bd-pad" aria-label="Davula vur">🥁</button><div class="fb" id="fb"></div>`;
   $('#bd-hint').onclick=()=>say(t.en);
   const now=$('#bd-now');
+  /* short "wrong, try again" note under the drum; it hides itself after a second */
+  function oops(m){const f=$('#fb');if(!f||done)return;f.innerHTML=`<span class="bd-oops">${m}</span>`;f.classList.add('show');clearTimeout(session.oo);session.oo=setTimeout(()=>{if(!done&&f.isConnected){f.classList.remove('show')}},1100)}
   function show(){
    if(done)return;
-   if(cur&&cur.en===t.en&&!tapped){mist++;queue=queue.concat(mk())}
+   if(cur&&cur.en===t.en&&!tapped){mist++;queue=queue.concat(mk());oops('⏰ Missed it! Try again')}
    $('#bd-prev').textContent=cur?cur.en:'';
    cur=queue.shift();if(!queue.length)queue=mk();tapped=false;
    now.className='bd-slot now';void now.offsetWidth;now.classList.add('pop');now.textContent=cur.en;
@@ -2250,7 +2253,7 @@ function startBeat(w){
    if(cur.en===t.en){
     done=true;now.classList.add('hit');good();say(t.en);showFb(t);stage.classList.add('win');popFx(stage,['🎉','⭐','🎵','✨','🥁','🎶','💥']);
     later(()=>{ri++;ri<ROUNDS?round():finish()},1600);
-   }else{now.classList.add('wrong');bad();mist++}
+   }else{now.classList.add('wrong');bad();mist++;oops('❌ Not this word! Try again')}
   }
   $('#bd-pad').onclick=hit;
   typingKey=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hit()}};
