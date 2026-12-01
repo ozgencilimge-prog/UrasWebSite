@@ -1499,7 +1499,7 @@ const BADGES=[
  {id:'quest1',name:'Quest Master',tr:'Finish a level in Word Quest',ic:'🗺️',c:['#ffd166','#22d3ee'],prog:()=>[VOCAB_LEVELS.some(L=>vqLevelDone(L.n))?1:0,1]},
  {id:'pking',name:'Penalty King',tr:'Win a Penalty Cup',ic:'🥅',c:['#a3e635','#16a34a'],prog:()=>[Object.values(S.pcup||{}).some(x=>x&&x.won)?1:0,1]},
  {id:'chant',name:'Chant Champion',tr:'Finish 3 Chant Times',ic:'🥁',c:['#ff7ab8','#ffc93c'],prog:()=>[Object.keys(S.chant||{}).length,3]},
- {id:'echo',name:'Echo Star',tr:'Finish 3 Budgie Says games',ic:'🦜',c:['#4ade80','#22d3ee'],prog:()=>[Object.keys(S.echo||{}).length,3]},
+ {id:'echo',name:'Budgie Star',tr:'Finish 3 Budgie Says games',ic:'🦜',c:['#4ade80','#22d3ee'],prog:()=>[Object.keys(S.echo||{}).length,3]},
  {id:'beat',name:'Beat Master',tr:'Finish 3 Beat Drops',ic:'🎯',c:['#ff8c1a','#ff2e88'],prog:()=>[Object.keys(S.beat||{}).length,3]}
 ];
 let badgeUid=0;
