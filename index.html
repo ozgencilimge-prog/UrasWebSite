@@ -633,7 +633,9 @@ body::before{background:#0d0420}
 .mtrack .fx.beatfx .st{background:#ff8c1a;color:#0d0420}
 .mtrack .fx.echofx.done .st,.mtrack .fx.beatfx.done .st{background:#4ade80}
 /* Echo Parrot */
-.ec-parrot{text-align:center;line-height:1;display:grid;justify-items:center;gap:2px}
+.ec-top{display:flex;align-items:center;gap:12px;justify-content:flex-start;margin:0 0 4px}
+.ec-top .hint{margin:0;text-align:left;flex:1;padding-right:56px} /* keep the text off the sun */
+.ec-parrot{flex:none;text-align:center;line-height:1;display:grid;justify-items:center;gap:2px}
 .ec-parrot .mv-st{width:84px;height:auto;display:block;animation:mvidle 2.4s ease-in-out infinite;transform-origin:50% 90%} /* Mavis sticker (the family's picture) */
 @keyframes mvidle{50%{transform:translateY(-4px) rotate(-3deg)}}
 .ec-parrot .ec-name{font-family:var(--display);font-size:20px;color:#ffd23f;text-shadow:0 2px 0 #0d0420,0 0 10px #ff2e88;margin-top:-6px}
@@ -2242,8 +2244,8 @@ function startEcho(w){
   const text=rounds[ri],T=text.split(' ');
   setProg(ri,rounds.length);$('#play-title').textContent=`Mavis Says · Week ${w} · ${ri+1} / ${rounds.length}`;
   stage.classList.remove('party');
-  stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true"><img class="mv-st" src="mavis/m4.webp" alt="" draggable="false"><span class="ec-name">Mavis</span></div>
-   <p class="hint center">Listen to Mavis, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p>
+  stage.innerHTML=decoEcho()+`<div class="ec-top"><div class="ec-parrot" id="ec-p" aria-hidden="true"><img class="mv-st" src="mavis/m4.webp" alt="" draggable="false"><span class="ec-name">Mavis</span></div>
+   <p class="hint">Listen to Mavis, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p></div>
    <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w" data-i="${i}">${esc(t)}</span>`).join(' ')}</div>
    <p class="ec-heard" id="ec-heard"></p>
    <div class="row" id="ec-btns">
