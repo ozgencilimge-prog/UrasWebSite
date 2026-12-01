@@ -248,6 +248,9 @@ button{font:inherit;color:inherit}
 /* Word Racer */
 .typing-card{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center}
 .typing-card h2{font-size:32px;margin-top:2px}
+.wr-hero{grid-column:1 / -1;width:100%;aspect-ratio:3/1;object-fit:cover;border-radius:16px;border:3px solid var(--ink);display:block}
+.wr-hero.win{max-width:520px;animation:wrdrive .9s ease-out}
+@keyframes wrdrive{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
 .typing-card .meta{margin-top:6px}
 .lvl-badge{background:var(--ink);color:var(--sun);font-family:var(--display);font-size:22px;padding:6px 14px;border-radius:12px;display:inline-block}
 .tt-badges{display:grid;gap:4px;justify-items:center;color:var(--muted);font-weight:800}
@@ -2212,7 +2215,7 @@ const TT_NAMES=['3 letters','4 letters','5 letters','6+ letters','2 words','sent
 function renderTypingCard(){
  const t=S.typing,top=TYPE_POOLS.length;
  const open=n=>n<=t.best||S.openAll; /* reached levels, or all when the parent's "all open" switch is on */
- $('#typing-card').innerHTML=`<div><p class="eyebrow">Keyboard Game · <span lang="tr">klavye oyunu</span></p><h2>Word Racer</h2></div>
+ $('#typing-card').innerHTML=`<img class="wr-hero" src="word-racer.webp" alt="Uras's red race car" draggable="false"><div><p class="eyebrow">Keyboard Game · <span lang="tr">klavye oyunu</span></p><h2>Word Racer</h2></div>
   <div class="tt-badges"><span class="lvl-badge">Level ${t.level}</span><small>Best: Level ${t.best}</small></div>
   <button class="btn" data-act="typing">Play ▶</button>
   <div class="tt-levels" role="group" aria-label="Seviye seç">${Array.from({length:top},(_,i)=>i+1).map(n=>`<button class="tt-lv${n===Math.min(t.level,top)?' on':''}" data-ttlv="${n}" ${open(n)?'':'disabled'}><b>${open(n)?'':'🔒 '}Level ${n}</b><small>${TT_NAMES[n-1]}</small></button>`).join('')}</div>`;
@@ -2278,7 +2281,7 @@ function startTyping(){
   level++;S.typing.level=level;S.typing.best=Math.max(S.typing.best,level);save();setProg(WPL,WPL);addPoints(20);
   const pr=praise();later(()=>celebrate(pr),1150);
   later(()=>{
-   stage.innerHTML=`<div class="res"><div class="fw-space"></div><h2>🏁 You won the race!</h2><p class="carname">Level up! Level ${level}</p><div class="row"><button class="btn" id="tt-next">Next level ▶</button><button class="btn ghost" id="tt-stop">Stop</button></div></div>`;
+   stage.innerHTML=`<div class="res"><img class="wr-hero win" src="word-racer.webp" alt="" draggable="false"><div class="fw-space"></div><h2>🏁 You won the race!</h2><p class="carname">Level up! Level ${level}</p><div class="row"><button class="btn" id="tt-next">Next level ▶</button><button class="btn ghost" id="tt-stop">Stop</button></div></div>`;
    $('#tt-next').onclick=startLevel;$('#tt-stop').onclick=closePlay},1100);
  }
  typingKey=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(!$('#tt-word'))return;const k=normKey(e.key);if(k.length===1&&(k===' '||/\p{L}/u.test(k))){e.preventDefault();press(k)}};
