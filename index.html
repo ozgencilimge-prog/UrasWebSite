@@ -616,6 +616,21 @@ body::before{background:#0d0420}
 .ch-w.gap{color:#a3a9b5;border-bottom:4px dashed #ff2e88}
 .ch-w.filled{color:#15803d;border-bottom-color:transparent}
 .ch-line.all .ch-w{color:#15803d}
+/* Chant Time stadium */
+#stage.chant-bg{background:radial-gradient(ellipse at 50% 0%,#831843 0%,#3b0764 50%,#0d0420 100%);box-shadow:0 0 0 2px #ff7ab8,0 0 26px rgba(255,122,184,.5);padding-bottom:70px}
+#stage.chant-bg.thump{box-shadow:0 0 0 3px #ffc93c,0 0 36px rgba(255,201,60,.75)}
+.deco .crowd{overflow:hidden;position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6px 6px;background:linear-gradient(180deg,transparent,rgba(13,4,32,.85) 60%)}
+@media (max-width:760px){.deco .crowd span:nth-child(n+11){display:none}}@media (max-width:420px){.deco .crowd span:nth-child(n+9){display:none}}
+.deco .crowd span{font-size:clamp(22px,5vw,34px);line-height:1;display:inline-block;animation:dccheer .65s ease-in-out infinite alternate}
+@keyframes dccheer{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-10px) rotate(6deg)}}
+#stage.chant-bg.thump .deco .crowd span{animation:none;transform:translateY(-16px) scale(1.15)}
+#stage.chant-bg.party .deco .crowd span{animation-duration:.2s}
+.deco .crowd span.fl{transform-origin:20% 100%;animation:dcwavef 1.3s ease-in-out infinite alternate}
+@keyframes dcwavef{from{transform:rotate(-14deg)}to{transform:rotate(12deg) scaleX(.9)}}
+#stage.chant-bg .ch-drum{font-size:68px;filter:drop-shadow(0 0 14px rgba(255,122,184,.7))}
+#stage.chant-bg .ch-drum.hit{animation:chdrum .3s ease-out}
+@keyframes chdrum{0%{transform:scale(1.3) rotate(-8deg)}100%{transform:scale(1)}}
+#stage.chant-bg .ch-w.now{box-shadow:0 0 0 3px #ff2e88,0 0 18px rgba(255,46,136,.6)}
 .ch-drum{font-size:56px;text-align:center;line-height:1}
 .ch-drum.hit{animation:cuppop .25s ease-out}
 .mtrack .fx.echofx{border-color:#4ade80;box-shadow:0 0 14px rgba(74,222,128,.4)}
@@ -648,8 +663,8 @@ body::before{background:#0d0420}
 @keyframes ecpulse{50%{box-shadow:0 0 0 10px rgba(255,46,136,.25)}}
 .ec-heard{text-align:center;color:#e9d5ff;font-size:15px;min-height:20px}
 /* Themed, moving backgrounds for Echo Parrot (jungle with birds) and Beat Drop (disco stage) */
-#stage.echo-bg,#stage.beat-bg{position:relative;overflow:hidden;isolation:isolate}
-#stage.echo-bg>*:not(.deco):not(.pop-fx),#stage.beat-bg>*:not(.deco):not(.pop-fx){position:relative;z-index:1}
+#stage.echo-bg,#stage.beat-bg,#stage.chant-bg{position:relative;overflow:hidden;isolation:isolate}
+#stage.echo-bg>*:not(.deco):not(.pop-fx),#stage.beat-bg>*:not(.deco):not(.pop-fx),#stage.chant-bg>*:not(.deco):not(.pop-fx){position:relative;z-index:1}
 .deco{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .deco i{position:absolute;font-style:normal;line-height:1}
 #stage.echo-bg{background:linear-gradient(180deg,#0b3b4a 0%,#0f5132 55%,#14532d 100%);box-shadow:0 0 0 2px #4ade80,0 0 26px rgba(74,222,128,.5)}
@@ -1713,7 +1728,7 @@ function openPlay(){
  if(!clock){let n=0;clock=setInterval(()=>{const k=today();S.secs[k]=(S.secs[k]||0)+1;if(++n%5===0)save()},1000)}
 }
 function closePlay(){
- $('#play').hidden=true;document.body.style.overflow='';stage.classList.remove('neon','echo-bg','beat-bg','party','win','thump');
+ $('#play').hidden=true;document.body.style.overflow='';stage.classList.remove('neon','echo-bg','beat-bg','chant-bg','party','win','thump');
  timers.forEach(clearTimeout);timers=[];clearInterval(clock);clock=null;
  if(session&&session.iv)clearInterval(session.iv);
  if(session&&session.rec)try{session.rec.abort()}catch(e){}
@@ -2040,12 +2055,12 @@ function chantCard(){
  return `<div class="fx chantfx ${s?'done':'open'}"><span class="mnum pic" aria-hidden="true">${mPic('👏')}</span><h3>Chant Time</h3><div class="ti"><span>🥁 Clap the beat</span><span>🗣️ Say the sentence</span></div><span class="st">${s?'Completed ✓ '+'★'.repeat(s):'Bonus'}</span><button class="btn small${s?' ghost':''}" data-act="chant">${s?'Replay':'Play'}</button></div>`;
 }
 function startChant(w){
- const Wk=WEEKS[w-1];session={chant:true};openPlay();stage.classList.add('neon');
+ const Wk=WEEKS[w-1];session={chant:true};openPlay();stage.classList.add('neon','chant-bg');
  const BEAT=650,clean=t=>t.replace(/[^A-Za-z']/g,'').toLowerCase();
  const exs=sample(Wk.words.filter(x=>x.ex),3);
  const rounds=[{text:Wk.chunk,key:null,gaps:1}].concat(exs.map((x,i)=>({text:x.ex,key:x.en,gaps:i===2?2:1})));
  let ri=0,mist=0;
- function beat(){const d=$('#ch-drum');if(d){d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit')}tone(110,.14,'sine',.35);tone(220,.05,'triangle',.08)}
+ function beat(){const d=$('#ch-drum');if(d){d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit')}stage.classList.add('thump');later(()=>stage.classList.remove('thump'),160);tone(110,.14,'sine',.35);tone(220,.05,'triangle',.08)}
  function round(){
   const R=rounds[ri],T=R.text.split(' ');
   const cand=T.map((_,i)=>i).filter(i=>clean(T[i]).length>=3);let gaps=[];
@@ -2053,7 +2068,7 @@ function startChant(w){
   while(gaps.length<R.gaps&&cand.length){const c=cand.splice(Math.floor(Math.random()*cand.length),1)[0];if(!gaps.includes(c))gaps.push(c)}
   if(!gaps.length)gaps=[T.length-1];
   setProg(ri,rounds.length);$('#play-title').textContent=`Chant Time · Week ${w} · Round ${ri+1} / ${rounds.length}`;
-  stage.innerHTML=`<p class="hint center">Listen first. When the beat reaches the gap, touch the right word!</p>
+  stage.innerHTML=decoChant()+`<p class="hint center">Listen first. When the beat reaches the gap, touch the right word!</p>
    <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w${gaps.includes(i)?' gap':''}" data-i="${i}">${gaps.includes(i)?'_____':esc(t)}</span>`).join(' ')}</div>
    <div class="ch-drum" id="ch-drum" aria-hidden="true">🥁</div>
    <div class="opts" id="ch-opts"></div><div class="fb" id="fb"></div>`;
@@ -2072,12 +2087,12 @@ function startChant(w){
    const box=$('#ch-opts');
    box.innerHTML=opts.map((o,k)=>`<button class="opt word${wcls(o)}" data-k="${k}">${esc(o)}</button>`).join('');
    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    if(clean(opts[+b.dataset.k])===rc){b.classList.add('ok');good();const el=w_(i);el.textContent=T[i];el.classList.add('filled');box.innerHTML='';pos++;later(pos<T.length?step:finishRound,BEAT)}
+    if(clean(opts[+b.dataset.k])===rc){b.classList.add('ok');good();popFx(stage,['👏','🎉','⭐','🙌']);const el=w_(i);el.textContent=T[i];el.classList.add('filled');box.innerHTML='';pos++;later(pos<T.length?step:finishRound,BEAT)}
     else{b.classList.add('no');bad();mist++;later(()=>b.classList.remove('no'),450)}
    });
   }
   function finishRound(){
-   stage.querySelectorAll('.ch-w.now').forEach(e=>e.classList.remove('now'));$('#ch-line').classList.add('all');say(R.text);
+   stage.querySelectorAll('.ch-w.now').forEach(e=>e.classList.remove('now'));$('#ch-line').classList.add('all');say(R.text);stage.classList.add('party');later(()=>stage.classList.remove('party'),2600);
    const f=$('#fb');f.innerHTML='<span><b>Chant it!</b> Say the sentence out loud!</span>';f.classList.add('show');
    const box=$('#ch-opts');box.className='row';
    box.innerHTML=`<button class="speak" id="ch-again">🔊 Again</button><button class="btn" id="ch-next">${ri+1<rounds.length?'Next ▶':'Finish ▶'}</button>`;
@@ -2092,6 +2107,7 @@ function startChant(w){
   const pts=first?20:5;addPoints(pts);setProg(1,1);
   stage.innerHTML=`<div class="res"><div class="fw-space"></div><h2>Chant Time complete!</h2><p class="vq-stars" aria-label="${stars} / 3"><span class="on">${'★'.repeat(stars)}</span><span class="off">${'★'.repeat(3-stars)}</span></p><p>+${pts} points</p>
    <div class="row"><button class="btn" id="ch-replay">Play again</button><button class="btn ghost" id="ch-back">Back to week</button></div></div>`;
+  stage.insertAdjacentHTML('afterbegin',decoChant());stage.classList.add('party');
   celebrate(['Great chanting, Uras!','Harika söyledin Uras!']);
   $('#ch-replay').onclick=()=>startChant(w);$('#ch-back').onclick=closePlay;
  }
@@ -2190,6 +2206,13 @@ function fitBeat(){
   const c=cand.find(([sp])=>!used.some(u=>Math.hypot(u[0]-sp[0],u[1]-sp[1])<sz*2.2));
   if(!c){e.style.display='none';return}
   used.push(c[0]);Object.assign(e.style,{left:c[0][0]+'px',top:c[0][1]+'px',right:'auto',bottom:'auto',fontSize:sz+'px',visibility:'visible',display:''})});
+}
+/* Chant Time: a cheering stadium. The crowd at the bottom jumps on every drum beat; flags wave, claps float up */
+function decoChant(){
+ /* everything stays in the bottom strip (stage has room for it), so nothing hides behind the sentence or buttons */
+ const crowd=['🙌','🚩','👏','📣','🙋','🎌','👏','🎉','🙌','🚩','👏','📣','🙋','👏'];
+ return `<div class="deco" aria-hidden="true"><i class="dspot p1"></i><i class="dspot p2"></i>
+  <div class="crowd">${crowd.map((c,k)=>`<span class="${/🚩|🎌/.test(c)?'fl':''}" style="animation-delay:${-(k%4)*.16}s">${c}</span>`).join('')}</div></div>`;
 }
 function popFx(box,ems){
  /* big burst over the whole game area: every emoji twice, flying far out in all directions */
