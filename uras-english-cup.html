@@ -1232,28 +1232,30 @@ function keeperSVG(o){
  const id='kp'+o.id,ink='#132029';
  const shirt=o.stripes?`<g clip-path="url(#${id})"><rect x="10" y="20" width="32" height="34" fill="#0b2a6f"/>${[0,1,2,3].map(k=>`<rect x="${12+k*8}" y="20" width="4" height="34" fill="#ffd400"/>`).join('')}</g>`:`<rect x="12" y="23" width="28" height="29" rx="8" fill="${o.shirt}"/>`;
  const arms=o.stripes?`<rect x="2" y="26" width="48" height="8" rx="4" fill="#ffd400" stroke="${ink}" stroke-width="2"/><rect x="8" y="26" width="5" height="8" fill="#0b2a6f"/><rect x="39" y="26" width="5" height="8" fill="#0b2a6f"/>`:`<rect x="2" y="26" width="48" height="8" rx="4" fill="${o.shirt}" stroke="${ink}" stroke-width="2"/>`;
- return `<svg viewBox="0 0 52 72" aria-hidden="true"><defs><clipPath id="${id}"><rect x="12" y="23" width="28" height="29" rx="8"/></clipPath></defs>
+ const AF=[[15,9],[16.5,3.5],[21,0],[26,-1.5],[31,0],[35.5,3.5],[37,9],[14,14],[38,14]];
+ return `<svg viewBox="0 ${o.afro?-7:0} 52 ${o.afro?79:72}" aria-hidden="true"><defs><clipPath id="${id}"><rect x="12" y="23" width="28" height="29" rx="8"/></clipPath></defs>
   <rect x="15" y="56" width="8" height="14" rx="3" fill="${o.sock}"/><rect x="29" y="56" width="8" height="14" rx="3" fill="${o.sock}"/>
   <ellipse cx="19" cy="70" rx="6" ry="2.6" fill="${ink}"/><ellipse cx="33" cy="70" rx="6" ry="2.6" fill="${ink}"/>
   <rect x="13" y="48" width="26" height="10" rx="3" fill="${o.shorts}" stroke="${ink}" stroke-width="2"/>
   ${arms}${shirt}<rect x="12" y="23" width="28" height="29" rx="8" fill="none" stroke="${ink}" stroke-width="2.5"/>
   <circle cx="4" cy="30" r="5.5" fill="${o.glove}" stroke="${ink}" stroke-width="2"/><circle cx="48" cy="30" r="5.5" fill="${o.glove}" stroke="${ink}" stroke-width="2"/>
   <rect x="22" y="19" width="8" height="6" fill="${o.skin}"/>
-  <circle cx="15.5" cy="12.5" r="2.4" fill="${o.skin}" stroke="${ink}" stroke-width="1.5"/><circle cx="36.5" cy="12.5" r="2.4" fill="${o.skin}" stroke="${ink}" stroke-width="1.5"/>
+  ${o.afro?AF.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.6" fill="#1f140d"/>`).join("")+AF.map(([x,y])=>`<circle cx="${x-1.5}" cy="${y-1.5}" r="1.6" fill="#3b2a20"/>`).join(""):""}
+  ${o.afro?"":`<circle cx="15.5" cy="12.5" r="2.4" fill="${o.skin}" stroke="${ink}" stroke-width="1.5"/><circle cx="36.5" cy="12.5" r="2.4" fill="${o.skin}" stroke="${ink}" stroke-width="1.5"/>`}
   <circle cx="26" cy="12" r="10.5" fill="${o.skin}" stroke="${ink}" stroke-width="2.5"/>
-  ${o.shaved?`<path d="M16.2 9.5 Q17 1.6 26 1.5 Q35 1.6 35.8 9.5 Q31 5.8 26 5.9 Q21 5.8 16.2 9.5Z" fill="#2b1d14" opacity=".55"/>`:`<path d="M15.5 10 Q16 1 26 1 Q36 1 36.5 10 Q33 5 26 6 Q19 5 15.5 10Z" fill="${o.hair}"/>`}
+  ${o.afro?`<path d="M15.6 11 Q15 1.5 26 1.2 Q37 1.5 36.4 11 Q34 6.5 31 7.4 Q28.5 5.2 26 6.6 Q23.5 5.2 21 7.4 Q18 6.5 15.6 11Z" fill="#1f140d"/>`:o.shaved?`<path d="M16.2 9.5 Q17 1.6 26 1.5 Q35 1.6 35.8 9.5 Q31 5.8 26 5.9 Q21 5.8 16.2 9.5Z" fill="#2b1d14" opacity=".55"/>`:`<path d="M15.5 10 Q16 1 26 1 Q36 1 36.5 10 Q33 5 26 6 Q19 5 15.5 10Z" fill="${o.hair}"/>`}
   ${o.beard?`<path d="M16.3 13.5 Q16.5 22.8 26 23 Q35.5 22.8 35.7 13.5 Q34 18 30.5 18.4 Q26 16.6 21.5 18.4 Q18 18 16.3 13.5Z" fill="#2b1d14"/>`:''}
   <path d="M19.5 8.6 l4 -.8 M28.5 7.8 l4 .8" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>
   <ellipse cx="21.5" cy="11.8" rx="2.4" ry="2.6" fill="#fff"/><ellipse cx="30.5" cy="11.8" rx="2.4" ry="2.6" fill="#fff"/>
   <circle cx="22" cy="12.2" r="1.35" fill="${ink}"/><circle cx="31" cy="12.2" r="1.35" fill="${ink}"/><circle cx="22.5" cy="11.6" r=".45" fill="#fff"/><circle cx="31.5" cy="11.6" r=".45" fill="#fff"/>
   <path d="M22.5 ${o.beard?18.6:16.5} q3.5 3 7 0" fill="${o.beard?'#fff':'none'}" stroke="${o.beard?'#fff':ink}" stroke-width="1.6" stroke-linecap="round"/>
-  ${o.beard?'':`<circle cx="18.5" cy="15.5" r="1.6" fill="#ff8fa3" opacity=".6"/><circle cx="33.5" cy="15.5" r="1.6" fill="#ff8fa3" opacity=".6"/>`}
+  ${o.beard?'':`<circle cx="18.5" cy="15.5" r="1.6" fill="#ff8fa3" opacity="${o.afro?.45:.6}"/><circle cx="33.5" cy="15.5" r="1.6" fill="#ff8fa3" opacity=".6"/>`}
   ${o.tattoo?`<path d="M7 31 q2 -2 4 0 M9 28.5 v5" stroke="#1e3a8a" stroke-width="1" fill="none" opacity=".7"/>`:''}
  </svg>`;
 }
 const KEEPER=keeperSVG({id:'r',shirt:'#ff8c1a',shorts:'#132029',sock:'#ff8c1a',glove:'#fff',skin:'#f2c29b',hair:'#5a3825'});
 /* Uras as the goalkeeper (save turns) */
-const KEEPER_URAS=keeperSVG({id:'u',stripes:true,shorts:'#0b2a6f',sock:'#ffd400',glove:'#a3e635',skin:'#c98b5e',shaved:true,beard:true,tattoo:true});
+const KEEPER_URAS=keeperSVG({id:'u',stripes:true,shorts:'#0b2a6f',sock:'#ffd400',glove:'#a3e635',skin:'#8d5524',afro:true});
 /* Uras as the kicker (kick turns), next to the ball: same striped kit */
 const KICKER_URAS=`<svg viewBox="0 0 40 60" aria-hidden="true"><defs><clipPath id="kku"><rect x="11" y="19" width="18" height="21" rx="6"/></clipPath></defs>
  <rect x="13" y="44" width="6" height="13" rx="3" fill="#ffd400"/><g class="kleg"><rect x="21" y="44" width="6" height="13" rx="3" fill="#ffd400"/><ellipse cx="25" cy="57.5" rx="5" ry="2.3" fill="#132029"/></g>
