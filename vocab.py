@@ -63,7 +63,7 @@ We are the champions!:Biz şampiyonuz!:🏆|I can ride a bike.:Bisiklete binebil
 A1_ADD = {
  1: '''
 air:hava:🌬️|art:sanat:🎨|card:kart:🃏|city:şehir:🏙️|day:gün:☀️|fire:ateş:🔥|food:yiyecek:🍔|kids:çocuklar:🧒
-man:adam:👨|leaf:yaprak:🍃|name:isim:📛|news:haber:📰|night:gece:🌙|page:sayfa:📄|rock:kaya:🪨|room:oda:🛋️
+man:adam:👨|leaf:yaprak:🍃|boy:erkek çocuk:👦|news:haber:📰|night:gece:🌙|page:sayfa:📄|rock:kaya:🪨|room:oda:🛋️
 son:oğul:👦|song:şarkı:🎵|time:zaman:⏰|town:kasaba:🏘️|TV:televizyon:📺|week:hafta:📅|word:kelime:🔤|year:yıl:🗓️
 hour:saat (60 dakika):⏱️|bank:banka:🏦|club:kulüp:⚽|cool:havalı:😎|dark:karanlık:🌑|easy:kolay:👌|hard:zor|nice:güzel / hoş:😊
 good:iyi:😃|bad:kötü:🙁|love:sevmek:❤️|like:hoşlanmak:😍|play:oynamak:🤹|walk:yürümek:🚶|talk:konuşmak:💬|call:aramak:📞
@@ -84,7 +84,7 @@ in:içinde|on:üstünde|under:altında|above:yukarısında:⬆️|below:aşağı
  3: '''
 January:ocak:❄️|February:şubat:❄️|March:mart:🌱|April:nisan:🌷|May:mayıs:🌸|June:haziran:☀️|July:temmuz:🏖️|August:ağustos:🍉
 September:eylül:🍂|October:ekim:🎃|November:kasım:🍁|December:aralık:🎄
-season:mevsim / sezon:🌦️|league:lig:🏆|volcano:yanardağ:🌋|track:pist:🛤️|training:antrenman:🏋️|history:tarih:📜|science:bilim:🔬|language:dil:🗣️
+season:mevsim / sezon:🌦️|league:lig:🏆|volcano:yanardağ:🌋|homework:ödev:📝|track:pist:🛤️|training:antrenman:🏋️|history:tarih:📜|science:bilim:🔬|language:dil:🗣️
 English:İngilizce:🇬🇧|internet:internet:🌐|online:çevrim içi:💻|student:öğrenci:🧑‍🎓|question:soru:❓|problem:sorun:🧩|example:örnek:💡|number:sayı:🔢
 important:önemli:⭐|different:farklı:🔀|difficult:zor:🧗|perfect:mükemmel:💯|popular:popüler:🌟|together:birlikte:🤝|everyone:herkes:👨‍👩‍👧‍👦|everything:her şey:🌈
 something:bir şey:❓|remember:hatırlamak:🧠|understand:anlamak:💡|believe:inanmak:🙏|happen:olmak / gerçekleşmek:⚡|visit:ziyaret etmek:🏠|enjoy:keyfini çıkarmak:😄|follow:takip etmek:👣
@@ -125,7 +125,7 @@ def parse(block):
     return out
 
 # Turkish for game words that appear only in Typing Turbo (no translation stored on the site)
-EXTRA_TR = {
+EXTRA_TR = {'yes': 'evet', 'no': 'hayır', 'boy': 'erkek çocuk', 'girl': 'kız çocuk', 'fine': 'iyi', 
  'goal': 'gol / kale', 'red car': 'kırmızı araba', 'big ball': 'büyük top', 'blue bus': 'mavi otobüs', 'my dog': 'benim köpeğim',
  'go left': 'sola git', 'run fast': 'hızlı koş', 'green apple': 'yeşil elma', 'two goals': 'iki gol', 'hello Uras': 'merhaba Uras',
  'I like cars.': 'Arabaları severim.', 'Kick the ball!': 'Topa vur!', 'I am seven.': 'Yedi yaşındayım.', 'My car is red.': 'Arabam kırmızı.',
