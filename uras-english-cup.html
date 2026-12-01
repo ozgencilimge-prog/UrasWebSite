@@ -2271,7 +2271,7 @@ function startTyping(){
   const w=list[wi];const fw=findWord(w.toLowerCase());
   stage.innerHTML=`<div class="tt-top"><span><span class="tt-lights" id="tt-lights"><i></i><i></i><i class="${racing?'g':''}"></i></span><span class="lvl-badge">Level ${level}</span></span><span class="tt-race" id="tt-pos">${racing?(myP()>=rp?'<b>1st</b> 🏆':'2nd · faster!'):'Ready…'}</span><span class="tt-combo" id="tt-combo">${combo>=3?'🔥 x'+combo:''}</span><span class="tt-count">Word ${wi+1} / ${WPL}</span><button class="speak" id="tt-say" aria-label="Dinle">🔊 Listen</button></div>
    <div class="road${racing?' go':''}" id="road"><div class="tw-snow"></div><div class="speedl"></div><div class="lane"></div><div class="finish"></div><div class="racer rival" id="rival" style="left:${rivPos()}">${rivalCar(rivalC,level)}</div><div class="racer" id="racer" style="left:${carPos()}">${MINI_URAS}</div></div>
-   ${fw||trOf(w)?`<div class="tt-picrow">${fw?`<div class="tt-pic">${pic(fw.p)}</div>`:''}${trOf(w)?`<span class="tt-tr" lang="tr">${esc(trOf(w))}</span>`:''}</div>`:''}
+   ${fw?`<div class="tt-picrow"><div class="tt-pic">${pic(fw.p)}</div></div>`:''}
    <div class="tt-word" id="tt-word" aria-live="polite">${lettersHTML(letters,pos)}</div>
    <p class="hint center">Klavyeden ya da aşağıdaki tuşlardan yaz.</p>
    <div class="kb">${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div class="kb-row">${r.split('').map(ch=>`<button class="key" data-key="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>`).join('')}<div class="kb-row"><button class="key space" data-key=" " tabindex="-1">space</button></div></div>`;
