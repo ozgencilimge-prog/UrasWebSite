@@ -332,11 +332,11 @@ footer {{ margin-top: 10px; font-size: 9pt; color: #64748b }}
 <div class="how"><b>Nasıl kullanılır?</b><ul>
 <li>Her gün 5 kelime seçin. Önce sesli okuyun, sonra Uras tekrar etsin.</li>
 <li>Kelimeyi bilince sağdaki kutuya ✓ koyun.</li>
-<li>Bölüm 1 haftalık görevlerle aynı sırada. Bölüm 2 ve 3'teki kelimeler Word Bank, Typing Turbo ve Word Tower oyunlarında çıkar.</li>
+<li>Bölüm 1 haftalık görevlerle aynı sırada. Bölüm 2 ve 3'teki kelimeler Word Bank, Word Racer ve Word Tower oyunlarında çıkar.</li>
 <li>Her kelime listede bir kez yazıldı; birden fazla oyunda geçse de tekrar edilmedi.</li></ul></div>
 <section class="part"><h2>Bölüm 1 · 12 haftalık görevler</h2><p>Listen &amp; Find, Penalty, Memory, Letter Race ve Fill the Gap bu kelimeleri kullanır. Altındaki italik cümle, sitede kelimeyle birlikte okunan örnek cümledir.</p>{part1}</section>
 <section class="part"><h2>Bölüm 2 · Word Bank</h2><p>Sitenin Word Bank bölümündeki yeni kelimeler, kolaydan zora 4 seviye.</p>{part2}</section>
-<section class="part"><h2>Bölüm 3 · Oyun kelimeleri</h2><p>Word Tower ve Typing Turbo'da çıkan diğer kelime, ifade ve cümleler, uzunluğa göre.</p>{part3}</section>
+<section class="part"><h2>Bölüm 3 · Oyun kelimeleri</h2><p>Word Tower ve Word Racer'da çıkan diğer kelime, ifade ve cümleler, uzunluğa göre.</p>{part3}</section>
 <footer>Kelimeler 1.–2. sınıf düzeyine ve Uras'ın ilgi alanlarına (futbol, arabalar, oyunlar) göre seçildi. Hikaye cümleleri (Sentence Builder) bu listede yok.</footer>
 </body></html>"""
     (HERE / 'kelime-listesi.html').write_text(page, encoding='utf-8')

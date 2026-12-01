@@ -192,7 +192,7 @@ button{font:inherit;color:inherit}
 .lane{position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 50px);opacity:.7}
 .finish{position:absolute;right:0;top:0;bottom:0;width:26px;background:conic-gradient(#fff 25%,#132029 0 50%,#fff 0 75%,#132029 0) 0 0/13px 13px}
 .racer{position:absolute;bottom:14px;width:96px;transition:left .45s ease-out}
-/* Typing Turbo race: rival car, countdown, moving road, exhaust puffs, combo */
+/* Word Racer race: rival car, countdown, moving road, exhaust puffs, combo */
 .road .racer.rival{bottom:34px;z-index:1;transform:scale(.78);transform-origin:0 100%;filter:saturate(1.2)}
 .road.go .lane{animation:ttlane .35s linear infinite}
 .road.go .tw-snow{animation:ttcity 9s linear infinite}
@@ -253,7 +253,7 @@ button{font:inherit;color:inherit}
 .gapbox.no{animation:shake .4s;background:#fee2e2}
 .gapsent{font-size:clamp(22px,4.5vw,30px);font-weight:800;text-align:center;line-height:2.6}
 
-/* Typing Turbo */
+/* Word Racer */
 .typing-card{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center}
 .typing-card h2{font-size:32px;margin-top:2px}
 .typing-card .meta{margin-top:6px}
@@ -339,7 +339,7 @@ button{font:inherit;color:inherit}
 .tw-kid svg{filter:drop-shadow(0 0 6px rgba(34,211,238,.85))}
 .tw-banner{background:#0d0420;color:#fff;border-color:#ff2e88;box-shadow:0 0 14px #ff2e88,0 0 30px rgba(255,46,136,.6)}
 .tw-banner b{color:var(--sun);text-shadow:0 0 10px #ff8c1a}
-/* Neon game stage (Typing Turbo + Word Tower) */
+/* Neon game stage (Word Racer + Word Tower) */
 #stage.neon{background:#140a2e;color:#fff;border-color:#0d0420;box-shadow:0 0 0 2px #ff2e88,0 0 26px rgba(255,46,136,.55)}
 /* Word being typed: calm, glow-free panel that is easy on young eyes */
 #stage.neon .tt-word{background:#fffdf5;border:3px solid #0d0420;border-radius:16px;padding:4px 16px}
@@ -1448,7 +1448,7 @@ function confetti(){
 
 /* ---------- Points + badges ----------
    Points: mission task +30 (replay +10), story paragraph +30 (again +10), typed word +2,
-   Typing Turbo level +20, Word Tower floor +2 (every 10th floor +22), new Word Bank card +1.
+   Word Racer level +20, Word Tower floor +2 (every 10th floor +22), new Word Bank card +1.
    Badges: original neon-city / street-car themed awards (no game brand names or logos). */
 const BADGES=[
  {id:'rookie',name:'Rookie Driver',tr:'Finish your first mission',ic:'🚗',c:['#22d3ee','#2f6fed'],prog:()=>[tasksDone(),1]},
@@ -1461,8 +1461,8 @@ const BADGES=[
  {id:'cars20',name:'Car Collector',tr:'Win 20 cars',ic:'🏎️',c:['#ff8c1a','#e63946'],prog:()=>[completedDays(),20]},
  {id:'cup',name:'Trophy Hunter',tr:'Finish a week, win the cup',ic:'🏆',c:['#ffe066','#e0b13a'],prog:()=>[WEEKS.some(x=>weekComplete(x.n))?1:0,1]},
  {id:'streak3',name:'Night Shift',tr:'Play 3 days in a row',ic:'🌙',c:['#818cf8','#1d3557'],prog:()=>[streak(),3]},
- {id:'type3',name:'Turbo Typer',tr:'Typing Turbo Level 3',ic:'⌨️',c:['#64dfdf','#2f6fed'],prog:()=>[S.typing.best,3]},
- {id:'type6',name:'Keyboard King',tr:'Typing Turbo Level 6',ic:'👑',c:['#ffd166','#8e44ad'],prog:()=>[S.typing.best,6]},
+ {id:'type3',name:'Speedy Racer',tr:'Word Racer Level 3',ic:'⌨️',c:['#64dfdf','#2f6fed'],prog:()=>[S.typing.best,3]},
+ {id:'type6',name:'Keyboard King',tr:'Word Racer Level 6',ic:'👑',c:['#ffd166','#8e44ad'],prog:()=>[S.typing.best,6]},
  {id:'tower50',name:'Rooftop Runner',tr:'Reach 50 m in Word Tower',ic:'🏢',c:['#ff7ab8','#22d3ee'],prog:()=>[S.tower.best,50]},
  {id:'tower300',name:'Helicopter Pilot',tr:'Reach the top of Word Tower (300 m)',ic:'🚁',c:['#22d3ee','#14b8a6'],prog:()=>[S.tower.best,300]},
  {id:'story',name:'Story Writer',tr:'Write a story paragraph',ic:'📖',c:['#fda4af','#ff2e88'],prog:()=>[Object.values(S.sb||{}).some(v=>v)?1:0,1]},
@@ -1603,7 +1603,7 @@ function renderMenu(){
  const items=[
   ['tower','🏔','Word Tower',`Best: ${S.tower.best} m`],
   ['quest','🗺️','Word Quest',`Level ${vbLevel} · ${pd}/${ps.length} packs`],
-  ['typing','⌨️','Typing Turbo',`Level ${S.typing.level}`],
+  ['typing','🏎️','Word Racer',`Level ${S.typing.level}`],
   ['cup','🏆','Penalty Cup',`${Object.values(S.pcup).filter(x=>x&&x.won).length} / ${NW} cups`],
   ['story','📖','Story Time',`Week ${view} · ${sd}/${ST.length}`]
  ];
@@ -2204,7 +2204,7 @@ function startBeat(w){
  round();
 }
 
-/* ---------- Typing Turbo (keyboard game) ---------- */
+/* ---------- Word Racer (keyboard game) ---------- */
 const TYPE_POOLS=[
  ['cat','dog','red','car','bus','one','two','six','ten','yes','hat','arm','leg','egg','run'],
  ['ball','blue','goal','fish','jump','book','bike','milk','nose','door','four','five','nine','pink','game','lion','bird','baby','coat','stop'],
@@ -2213,20 +2213,20 @@ const TYPE_POOLS=[
  ['red car','big ball','blue bus','my dog','go left','run fast','green apple','two goals','fast car','hello Uras','hello Defne','hi Kuzey','run Aras'],
  ['I like cars.','Kick the ball!','I am seven.','My car is red.','Hello, I am Uras.','Ready, set, go!','I can jump.','Open the door.','Kuzey is my friend.','Pass the ball, Aras!','Hello, Dora!','Defne likes cats.','Asel has a pen.']
 ];
-const WPL=20; /* words per Typing Turbo level */
+const WPL=20; /* words per Word Racer level */
 let typingKey=null;
 document.addEventListener('keydown',e=>{if(typingKey)typingKey(e)});
 const TT_NAMES=['3 letters','4 letters','5 letters','6+ letters','2 words','sentences'];
 function renderTypingCard(){
  const t=S.typing,top=TYPE_POOLS.length;
  const open=n=>n<=t.best||S.openAll; /* reached levels, or all when the parent's "all open" switch is on */
- $('#typing-card').innerHTML=`<div><p class="eyebrow">Keyboard Game · <span lang="tr">klavye oyunu</span></p><h2>Typing Turbo</h2></div>
+ $('#typing-card').innerHTML=`<div><p class="eyebrow">Keyboard Game · <span lang="tr">klavye oyunu</span></p><h2>Word Racer</h2></div>
   <div class="tt-badges"><span class="lvl-badge">Level ${t.level}</span><small>Best: Level ${t.best}</small></div>
   <button class="btn" data-act="typing">Play ▶</button>
   <div class="tt-levels" role="group" aria-label="Seviye seç">${Array.from({length:top},(_,i)=>i+1).map(n=>`<button class="tt-lv${n===Math.min(t.level,top)?' on':''}" data-ttlv="${n}" ${open(n)?'':'disabled'}><b>${open(n)?'':'🔒 '}Level ${n}</b><small>${TT_NAMES[n-1]}</small></button>`).join('')}</div>`;
 }
 function startTyping(){
- session={typing:true};openPlay();stage.classList.add('neon');$('#play-title').textContent='Typing Turbo';
+ session={typing:true};openPlay();stage.classList.add('neon');$('#play-title').textContent='Word Racer';
  let level=S.typing.level,list,wi,pos,letters,totalL,doneL,rp=0,racing=false,combo=0,lastHit=0;
  const RIVALS=['#ff2e88','#ff8c1a','#a3e635','#8e44ad','#22d3ee'];let rivalC=RIVALS[0];
  const typable=c=>/[a-z ]/i.test(c);
@@ -2312,7 +2312,7 @@ const VOCAB_LEVELS=[
 ];
 /* VOCAB:END */
 const VOCAB_ALL=VOCAB_LEVELS.flatMap(L=>L.words);
-/* Word Bank words also feed Typing Turbo, sorted into its pools by length / phrase / sentence */
+/* Word Bank words also feed Word Racer, sorted into its pools by length / phrase / sentence */
 VOCAB_ALL.forEach(w=>{const s=w.en,i=/[.?!]$/.test(s)?5:/ /.test(s)?4:s.length<=3?0:s.length===4?1:s.length===5?2:3;if(!TYPE_POOLS[i].includes(s))TYPE_POOLS[i].push(s)});
 /* ---------- Word Quest (the Word Bank as a game) ----------
    Each Word Bank level is split into packs of 10 words. A pack: flip the 10 cards one by one
@@ -2450,7 +2450,7 @@ function startTower(){
   if(m>S.tower.best){S.tower.best=m;save()}
   addPoints(floor%TOWER_PER===0?22:2);
   letters=null;
-  /* Every 10 words: celebration + a "Next level" pause, like Typing Turbo */
+  /* Every 10 words: celebration + a "Next level" pause, like Word Racer */
   if(floor%TOWER_PER===0){
    const top=floor===TOWER_TOP;
    later(()=>{nextPanel(floor/TOWER_PER,top);celebrate(top?['You made it to the top, Uras!','Kulenin tepesine çıktın Uras!']:praise())},500);
