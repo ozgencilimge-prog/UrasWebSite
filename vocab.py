@@ -18,7 +18,7 @@ SITE = HERE / 'uras-english-cup.html'
 LEVELS = [
  dict(n=1, name='Starter', tr='Başlangıç', sub='1. sınıf · kısa ve somut kelimeler, temel fiiller (3–5 harf)', words='''
 ant:karınca:🐜|hen:tavuk:🐔|goat:keçi:🐐|lamb:kuzu:🐑|van:minibüs:🚐|tram:tramvay:🚋|cap:kep / şapka:🧢|mug:kupa bardak:☕
-pot:tencere:🍲|cheese:peynir:🧀|nut:fıstık / kuruyemiş:🥜|pie:turta:🥧|tea:çay:🍵|zoo:hayvanat bahçesi:🦁|mum:anne:👩|dad:baba:👨
+teapot:çaydanlık:🫖|cheese:peynir:🧀|nut:fıstık / kuruyemiş:🥜|pie:turta:🥧|tea:çay:🍵|zoo:hayvanat bahçesi:🦁|mum:anne:👩|dad:baba:👨
 lip:dudak:💋|toe:ayak parmağı|hug:sarılmak:🤗|sit:oturmak:🪑|eat:yemek yemek:🍽️|see:görmek:👀|new:yeni:🆕|old:eski / yaşlı:👴
 wet:ıslak:💦|dry:kuru:🌵|fun:eğlence:🎉|net:file:🥅|fan:taraftar:📣|hop:sekmek:🐇|tap:dokunmak:👆|hill:tepe:🌄
 lake:göl:🏞️|park:park:⛲|road:yol:🛣️|tyre:lastik:🛞|seat:koltuk:💺|kite:uçurtma:🪁|lamp:lamba:🪔|wall:duvar:🧱
