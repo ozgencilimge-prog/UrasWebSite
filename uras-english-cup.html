@@ -617,7 +617,11 @@ body::before{background:#0d0420}
 .mtrack .fx.beatfx .st{background:#ff8c1a;color:#0d0420}
 .mtrack .fx.echofx.done .st,.mtrack .fx.beatfx.done .st{background:#4ade80}
 /* Echo Parrot */
-.ec-parrot{font-size:64px;text-align:center;line-height:1}
+.ec-parrot{text-align:center;line-height:1;display:grid;justify-items:center;gap:2px}
+.ec-parrot svg{width:110px;height:auto;animation:mvidle 2.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes mvidle{50%{transform:translateY(-4px) rotate(-3deg)}}
+.ec-parrot .ec-name{font-family:var(--display);font-size:20px;color:#ffd23f;text-shadow:0 2px 0 #0d0420,0 0 10px #ff2e88;margin-top:-6px}
+.ec-parrot.talk svg{animation:ecbob .45s ease-in-out 3}
 .ec-parrot.talk{animation:ecbob .5s ease-in-out 3}
 @keyframes ecbob{50%{transform:translateY(-8px) rotate(-6deg)}}
 .ch-w.heard{background:#bbf7d0;color:#15803d}
@@ -2107,18 +2111,48 @@ function popFx(box,ems){
    the microphone; the words he says light up green. No microphone (or it does not hear him)? "I said it!" goes on. */
 function echoCard(){return bonusCard('echofx','🦜','Echo Parrot','🦜 Listen','🎤 Say it back',S.echo[view]||0,'echo')}
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+/* Maviş: Uras's own blue-and-white budgie, as a cool cartoon star (sunset sunglasses, gold chain) */
+const MAVIS=(()=>{const K='#132029';
+ return `<svg viewBox="0 0 130 150" aria-hidden="true"><defs>
+  <linearGradient id="mvG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e88"/><stop offset=".55" stop-color="#ff8c1a"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
+  <linearGradient id="mvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb2ff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient></defs>
+  <path d="M74 118 L104 146 L96 148 L68 124Z" fill="#1f5fc0" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M68 120 L92 148 L84 149 L62 124Z" fill="#2f78e0" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="62" cy="92" rx="31" ry="38" fill="url(#mvB)" stroke="${K}" stroke-width="3"/>
+  <ellipse cx="54" cy="100" rx="17" ry="24" fill="#8fd0ff" opacity=".65"/>
+  <path d="M70 66 Q98 74 94 104 Q90 122 74 118 Q66 96 70 66Z" fill="#fff" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/>
+  <g fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"><path d="M74 74 q5 -3 10 0 q4 3 8 1"/><path d="M73 83 q5 -3 10 0 q4 3 9 1"/><path d="M72 92 q5 -3 10 0 q4 3 10 1"/><path d="M72 101 q5 -3 10 0 q4 3 9 1"/><path d="M73 110 q5 -3 9 0"/></g>
+  <g stroke="#8a94a6" stroke-width="3" stroke-linecap="round"><path d="M52 128 v10 M47 140 h10"/><path d="M66 128 v10 M61 140 h10"/></g>
+  <circle cx="58" cy="44" r="27" fill="#fff" stroke="${K}" stroke-width="3"/>
+  <g fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"><path d="M64 20 q4 3 8 1"/><path d="M68 26 q4 3 9 1"/><path d="M71 33 q4 3 9 1"/><path d="M73 40 q4 3 8 1"/></g>
+  <path d="M42 64 Q58 74 72 64" fill="none" stroke="${K}" stroke-width="0"/>
+  <circle cx="44" cy="67" r="2.4" fill="${K}"/><circle cx="52" cy="70" r="2.4" fill="${K}"/><circle cx="60" cy="70" r="2.4" fill="${K}"/>
+  <ellipse cx="34" cy="45" rx="6" ry="3.6" fill="#4a7dff" stroke="${K}" stroke-width="1.6"/>
+  <path d="M31 48 Q22 50 25 60 Q29 66 36 58 Q38 52 31 48Z" fill="#f2c94c" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M30 31 h17 q3 0 3 3 v6 q0 6 -7 6 h-7 q-7 0 -7 -6 v-6 q0 -3 1 -3Z" fill="url(#mvG)" stroke="${K}" stroke-width="2.4"/>
+  <path d="M55 31 h17 q2 0 2 3 v6 q0 6 -7 6 h-7 q-7 0 -7 -6 v-6 q0 -3 2 -3Z" fill="url(#mvG)" stroke="${K}" stroke-width="2.4"/>
+  <path d="M49 34 h7" stroke="${K}" stroke-width="2.4"/><path d="M73 34 L84 30" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M33 34 l6 0 M58 34 l6 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  <path d="M40 74 Q60 88 80 72" fill="none" stroke="#e0b13a" stroke-width="3.2" stroke-dasharray="3 2.2"/>
+  <circle cx="60" cy="84" r="6.5" fill="#ffd23f" stroke="#b8860b" stroke-width="1.8"/><text x="60" y="87" text-anchor="middle" font-size="8" font-family="Arial,sans-serif" font-weight="900" fill="#8a5a00">M</text>
+ </svg>`;})();
 function startEcho(w){
  const Wk=WEEKS[w-1];session={echo:true};openPlay();stage.classList.add('neon','echo-bg');
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- const clean=t=>t.toLowerCase().replace(/[^a-z']/g,'');
+ const clean=t=>t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z']/g,'');
+ /* the speech engine writes American spelling (color) and may split "it's" into "it is" */
+ const US={colour:'color',favourite:'favorite',grey:'gray',mum:'mom',neighbour:'neighbor',centre:'center',theatre:'theater',metre:'meter'};
+ const heardWord=(c,ws)=>{if(ws.has(c)||(US[c]&&ws.has(US[c])))return true;const m=c.match(/^([a-z]+)'(s|m|re|ll|ve|d|t)$/);
+  if(m){const full={s:'is',m:'am',re:'are',ll:'will',ve:'have',d:'would',t:'not'}[m[2]];if(ws.has(m[1])||ws.has(m[1].replace(/n$/,'')))return true}
+  return ws.has(c.replace(/'/g,''))};
  const rounds=[Wk.chunk].concat(sample(Wk.words.filter(x=>x.ex),4).map(x=>x.ex));
  let ri=0,heardOk=0;
  function round(){
   const text=rounds[ri],T=text.split(' ');
   setProg(ri,rounds.length);$('#play-title').textContent=`Echo Parrot · Week ${w} · ${ri+1} / ${rounds.length}`;
   stage.classList.remove('party');
-  stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true">🦜</div>
-   <p class="hint center">Listen to the parrot, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p>
+  stage.innerHTML=decoEcho()+`<div class="ec-parrot" id="ec-p" aria-hidden="true">${MAVIS}<span class="ec-name">Maviş</span></div>
+   <p class="hint center">Listen to Maviş, then ${SR?'press 🎤 and ':''}say the sentence out loud!</p>
    <div class="ch-line" id="ch-line">${T.map((t,i)=>`<span class="ch-w" data-i="${i}">${esc(t)}</span>`).join(' ')}</div>
    <p class="ec-heard" id="ec-heard"></p>
    <div class="row" id="ec-btns">
@@ -2139,8 +2173,8 @@ function startEcho(w){
     const words=new Set();let said='';
     for(let r=0;r<ev.results.length;r++){said+=ev.results[r][0].transcript+' ';
      for(let k=0;k<ev.results[r].length;k++)ev.results[r][k].transcript.split(/\s+/).forEach(x=>{const c=clean(x);if(c)words.add(c);if(/^\d+$/.test(x)&&NUMW[+x])words.add(NUMW[+x])})}
-    T.forEach((t,i)=>{if(words.has(clean(t))){lit.add(i);const el=stage.querySelector(`.ch-w[data-i="${i}"]`);if(el)el.classList.add('heard')}});
-    const h=$('#ec-heard');if(h)h.textContent=said.trim()?'🦜 heard: '+said.trim():'';
+    T.forEach((t,i)=>{if(heardWord(clean(t),words)){lit.add(i);const el=stage.querySelector(`.ch-w[data-i="${i}"]`);if(el)el.classList.add('heard')}});
+    const h=$('#ec-heard');if(h)h.textContent=said.trim()?'🐦 Maviş heard: '+said.trim():'';
    };
    rec.onerror=()=>{};
    rec.onend=()=>{
@@ -2149,7 +2183,7 @@ function startEcho(w){
     const f=$('#fb');
     if(lit.size>=Math.ceil(T.length/2)){
      if(!won){won=true;heardOk++;good();stage.classList.add('party');popFx(stage,['🐦','🐤','🪶','⭐','🐥','🪶'])}
-     $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> The parrot heard you!</span>';f.classList.add('show');
+     $('#ch-line').classList.add('all');f.innerHTML='<span><b>Great!</b> Maviş heard you!</span>';f.classList.add('show');
      const n=$('#ec-next');n.classList.remove('ghost');n.textContent=ri+1<rounds.length?'Next ▶':'Finish ▶';
     }else{f.innerHTML='<span>Try again! Say it loud and slow. Press 🔊 to listen again.</span>';f.classList.add('show')}
    };
